@@ -218,9 +218,13 @@ a { color: inherit; text-decoration: none; }
 .timeline { display: flex; flex-direction: column; }
 .tl-sec { padding: 14px 20px 6px 44px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 .tl-q { position: relative; padding: 9px 20px 9px 44px; font-size: 14px; color: var(--text-muted); text-align: left; width: 100%; line-height: 1.45; }
-.tl-q::before { content: ''; position: absolute; left: 27px; top: 0; bottom: 0; width: 2px; background: var(--grey-200); }
+.timeline { position: relative; }
+.iv-rail { border-radius: 4px; padding: 8px 4px; } /* Figma 세로 탭: r4, 여백 8/4 */
+.tl-rail { position: absolute; z-index: 1; left: 27px; width: 2px; border-radius: 1px; background: var(--grey-200); pointer-events: none; }
+.tl-rail.done { background: var(--violet-300); }
+.tl-q::after { z-index: 2; } /* 현재 질문 배경이 불투명해도 레일이 위에 보이도록 */
 .tl-q::after { content: ''; position: absolute; left: 24px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid var(--grey-300); box-sizing: border-box; }
-.tl-q.done::before { background: var(--violet-300); } .tl-q.done::after { border-color: var(--violet-300); background: var(--violet-300); }
+.tl-q.done::after { border-color: var(--violet-300); background: var(--violet-300); }
 .tl-q.cur { background: var(--violet-50); color: var(--violet-600); font-weight: 600; }
 .tl-q.cur::after { width: 16px; height: 16px; left: 20px; top: 11px; border: 4px solid var(--violet-500); background: #fff; }
 .tl-q:hover:not(.cur) { background: var(--bg-table); }
