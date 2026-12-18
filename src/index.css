@@ -274,8 +274,26 @@ a { color: inherit; text-decoration: none; }
 .side-panel { width: 420px; flex: none; padding: 24px 20px; display: flex; flex-direction: column; }
 .eval-note { border: 0; border-radius: 0; min-height: 132px; padding: 16px 14px; }
 .eval-note.bordered { border: 1px solid var(--line); border-radius: 4px; min-height: 135px; }
-.qcard .hover-only { opacity: 0; transition: opacity .1s; }
-.qcard:hover .hover-only, .qcard:focus-within .hover-only { opacity: 1; }
+/* 질문 카드 · 상태 (기본 / 마우스 올림 / 끄는 중) */
+.qcard { position: relative; padding: 16px; background: #fff; }
+.qcard-title { font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--text-neutral); border: 0; outline: none; resize: none; padding: 4px 0 0; background: none; field-sizing: content; min-height: 28px; }
+.qcard-follow { font-size: 14px; line-height: 1.45; color: var(--text-subtle); border: 0; outline: none; resize: none; padding: 0; background: none; field-sizing: content; min-height: 20px; }
+.qcard .tag { height: 24px; padding: 0 12px; font-size: 13px; }
+.qcard .tag .hover-only { display: none; }
+.qcard .tag:hover .hover-only { display: inline-flex; }
+.qcard-add { height: 24px; padding: 0 12px; border-radius: 4px; font-size: 14px; font-weight: 500; color: rgba(0, 12, 30, .8); }
+.qcard-add:hover { background: var(--grey-op-100); }
+.qcard-handle, .qcard-cancel { position: absolute; opacity: 0; pointer-events: none; transition: opacity .1s; }
+.qcard-handle { left: -20px; top: 25px; width: 16px; height: 16px; color: var(--text-muted); cursor: grab; display: grid; place-items: center; }
+.qcard-cancel { right: -10px; top: -10px; width: 20px; height: 20px; border-radius: 999px; background: var(--text-neutral); color: #fff; display: grid; place-items: center; z-index: 1; }
+.qcard:hover .qcard-handle, .qcard:hover .qcard-cancel, .qcard:focus-within .qcard-cancel { opacity: 1; pointer-events: auto; }
+.qcard.dragging { box-shadow: 0 8px 24px rgba(15, 18, 26, .12); }
+.qcard.dragging .qcard-cancel { opacity: 0; pointer-events: none; }
+.qcard.dragging .qcard-handle { opacity: 1; cursor: grabbing; }
+.sort-item { position: relative; }
+.drop-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--violet-600); pointer-events: none; }
+.drop-line.top { top: calc(var(--gap) / -2 - 1px); }
+.drop-line.bottom { bottom: calc(var(--gap) / -2 - 1px); }
 
 /* 표 마지막 [평가] 열은 가로 스크롤 시 오른쪽 고정 */
 .list-table { min-width: 900px; }
