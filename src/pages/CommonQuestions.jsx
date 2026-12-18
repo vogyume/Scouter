@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { useStore } from '../store.jsx'
 import { BackLink, Button, ScoreInput } from '../components/ui.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
+import SortableList from '../components/SortableList.jsx'
 import { InfoBar } from './DocEval.jsx'
 
 const SCORE_KEYS = { culture: '컬처핏 질문', part: '파트 공통 질문', personal: '개인 질문' }
@@ -43,13 +44,15 @@ export default function CommonQuestions() {
             <div className="empty">지원자 개인 질문은 지원자별 [질문지 설계]에서 만들어요.</div>
           ) : (
             <div className="col gap-12">
-              {sec.questions.map((q, i) => q.script ? (
-                <label key={q.id} className="field"><span className="label">멘트</span>
-                  <textarea className="textarea" value={q.text} onChange={e => setSec(s => { s.questions[i].text = e.target.value })} /></label>
-              ) : (
-                <QuestionCard key={q.id} q={q} members={state.members}
-                  onChange={n => setSec(s => { s.questions[i] = n })} onRemove={() => setSec(s => { s.questions.splice(i, 1) })} />
-              ))}
+              <SortableList items={sec.questions} canDrag={q => !q.script}
+                onMove={(a, b) => setSec(s => { const [x] = s.questions.splice(a, 1); s.questions.splice(b, 0, x) })}
+                render={(q, i, d) => q.script ? (
+                  <label className="field"><span className="label">멘트</span>
+                    <textarea className="textarea" value={q.text} onChange={e => setSec(s => { s.questions[i].text = e.target.value })} /></label>
+                ) : (
+                  <QuestionCard q={q} members={state.members} handle={d.handle} dragging={d.dragging}
+                    onChange={n => setSec(s => { s.questions[i] = n })} onRemove={() => setSec(s => { s.questions.splice(i, 1) })} />
+                )} />
               {!['pre', 'end'].includes(sel) && (
                 <Button block onClick={() => setSec(s => { s.questions.push({ id: 'cq' + Date.now(), text: '', max: 0, follow: [], tags: [], asker: null }) })}>
                   <Plus size={14} />{sel === 'part' ? '디자인 공통 질문 추가' : `${sec.name} 추가`}

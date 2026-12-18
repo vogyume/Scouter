@@ -5,6 +5,7 @@ import { useStore } from '../store.jsx'
 import { docQuestions, docAnswer, taskQuestions, taskAnswer } from '../data/mock.js'
 import { BackLink, Button, UnderTabs } from '../components/ui.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
+import SortableList from '../components/SortableList.jsx'
 import { InfoBar, AnswerText } from './DocEval.jsx'
 
 export function AnswerList({ questions, answers, comments = {} }) {
@@ -65,10 +66,12 @@ export default function Questionnaire() {
         </section>
         <section className="panel side-panel" style={{ gap: 12 }}>
           <div className="col gap-12">
-            {list.map((q, i) => (
-              <QuestionCard key={q.id} q={q} members={state.members} over={over}
-                onChange={n => setList(l => { l[i] = n })} onRemove={() => setList(l => { l.splice(i, 1) })} />
-            ))}
+            <SortableList items={list}
+              onMove={(a, b) => setList(l => { const [x] = l.splice(a, 1); l.splice(b, 0, x) })}
+              render={(q, i, d) => (
+                <QuestionCard q={q} members={state.members} over={over} handle={d.handle} dragging={d.dragging}
+                  onChange={n => setList(l => { l[i] = n })} onRemove={() => setList(l => { l.splice(i, 1) })} />
+              )} />
             <input className="input" value={draft} placeholder="질문을 입력하고 Enter로 추가" onChange={e => setDraft(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) add() }} />
           </div>
