@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
 import { useStore, memberName } from '../store.jsx'
@@ -43,6 +43,24 @@ export default function Interview() {
     setDeciding(false); toast(`${a.name} · 면접 ${pass ? '합격' : '불합격'}으로 정했어요`)
   }
   const doneIdx = flat.findIndex(q => q.id === rec.cur)
+  // 타임라인 레일: 첫 점부터 마지막 점까지 한 줄 + 현재 질문까지 진행 레일 (섹션 제목에서도 끊기지 않게)
+  const tlRef = useRef(null)
+  const [railPos, setRailPos] = useState(null)
+  useLayoutEffect(() => {
+    const el = tlRef.current
+    if (!el) { setRailPos(null); return }
+    const measure = () => {
+      const dots = [...el.querySelectorAll('.tl-q')]
+      if (dots.length < 2) return setRailPos(null)
+      const y = d => d.offsetTop + 19 // 점 중심
+      const cur = el.querySelector('.tl-q.cur')
+      setRailPos({ top: y(dots[0]), end: y(dots[dots.length - 1]), cur: cur ? y(cur) : null })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [rail, rec.cur, flat.length])
 
   return (
     <div className="page">
@@ -52,7 +70,7 @@ export default function Interview() {
         <InfoBar items={[['이름', a.name], ['지원 파트', a.part], ['심사 상태', st], ['학번', a.studentId], ['학과', a.dept], ['현재 학기', a.semester], ['출생년도', a.birth], ['지원일', a.appliedAt]]} />
       </div>
       <div className="body-row stretch iv-row">
-        <div className="panel col gap-4 iv-rail" style={{ width: 44, flex: 'none', padding: 6, alignSelf: 'flex-start' }}>
+        <div className="panel col gap-4 iv-rail" style={{ width: 44, flex: 'none', alignSelf: 'flex-start' }}>
           {['질문지', '지원서'].map(t => (
             <button key={t} onClick={() => setRail(t)} className="b2 m" style={{ writingMode: 'vertical-lr', padding: '10px 0', borderRadius: 4, letterSpacing: 2, background: rail === t ? 'var(--violet-50)' : undefined, color: rail === t ? 'var(--violet-600)' : 'var(--text-muted)' }}>{t}</button>
           ))}
@@ -63,7 +81,9 @@ export default function Interview() {
             {rail === '질문지' && <Button size="sm" variant="transparent" onClick={() => nav(`/applicants/${id}/questionnaire`)}>질문지 수정</Button>}
           </div>
           {rail === '질문지' ? (
-            <div className="timeline" style={{ padding: '12px 0' }}>
+            <div className="timeline" ref={tlRef} style={{ padding: '12px 0' }}>
+              {railPos && <span className="tl-rail" style={{ top: railPos.top, height: railPos.end - railPos.top }} />}
+              {railPos?.cur != null && <span className="tl-rail done" style={{ top: railPos.top, height: railPos.cur - railPos.top }} />}
               {sections.map(s => (
                 <div key={s.key}>
                   <div className="tl-sec">{s.name}{s.badge && <Badge color={s.key === 'personal' ? 'violet' : 'grey'}>{s.badge}</Badge>}</div>
