@@ -1,0 +1,184 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
+import { useStore, memberName } from '../store.jsx'
+import { ME, docQuestions, docAnswer } from '../data/mock.js'
+import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs } from '../components/ui.jsx'
+import { Comments, InfoBar } from './DocEval.jsx'
+
+const OTHERS = ['m2', 'm3', 'm4']
+const emptyRecord = cur => ({ ended: false, cur, memo: '', answers: {}, tails: {}, comments: {}, evals: {} })
+
+export default function Interview() {
+  const { id } = useParams()
+  const nav = useNavigate()
+  const { state, update, toast } = useStore()
+  const [rail, setRail] = useState('질문지')
+  const [tab, setTab] = useState('내 평가')
+  const [openAcc, setOpenAcc] = useState({})
+  const [tailDraft, setTailDraft] = useState(null)
+  const [deciding, setDeciding] = useState(false)
+  const a = state.applicants.find(x => x.id === id)
+  if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
+
+  const sections = state.sections.map(s => s.key === 'personal'
+    ? { ...s, questions: (state.personal[id] || []).map(q => ({ ...q })) }
+    : s.key === 'part' ? { ...s, badge: a.part } : s)
+  const flat = sections.flatMap(s => s.questions.map(q => ({ ...q, sec: s })))
+  const rec = state.records[id] || emptyRecord(flat.find(q => !q.script)?.id)
+  const curIdx = Math.max(0, flat.findIndex(q => q.id === rec.cur))
+  const cur = flat[curIdx]
+  const mine = rec.evals[ME] || { scores: {}, result: '', summary: '', submitted: false }
+  const myTotal = Object.values(mine.scores).reduce((s, v) => s + (Number(v) || 0), 0)
+  const st = a.status.면접
+
+  const setRec = fn => update(s => {
+    s.records[id] ??= emptyRecord(rec.cur); fn(s.records[id])
+  })
+  const setMine = fn => setRec(r => { r.evals[ME] ??= { scores: {}, result: '', summary: '', submitted: false }; fn(r.evals[ME]) })
+  const goto = i => { if (i >= 0 && i < flat.length) setRec(r => { r.cur = flat[i].id }) }
+  const end = () => { update(s => { s.records[id] ??= emptyRecord(rec.cur); s.records[id].ended = true; s.applicants.find(x => x.id === id).status.면접 = '미제출' }); toast('면접을 종료했어요. 이제 평가를 작성해 주세요') }
+  const decide = pass => {
+    update(s => { const ap = s.applicants.find(x => x.id === id); ap.status.면접 = pass ? '합격' : '불합격'; if (pass) { ap.stage = '인큐베이팅'; ap.status.인큐베이팅 = '인큐베이팅 중' } })
+    setDeciding(false); toast(`${a.name} · 면접 ${pass ? '합격' : '불합격'}으로 정했어요`)
+  }
+  const doneIdx = flat.findIndex(q => q.id === rec.cur)
+
+  return (
+    <div className="page">
+      <div className="page-header" style={{ paddingRight: 0 }}>
+        <BackLink to="/applicants?tab=면접">지원자 목록</BackLink>
+        <span className="spacer" />
+        <InfoBar items={[['이름', a.name], ['지원 파트', a.part], ['심사 상태', st], ['학번', a.studentId], ['학과', a.dept], ['현재 학기', a.semester], ['출생년도', a.birth], ['지원일', a.appliedAt]]} />
+      </div>
+      <div className="body-row stretch iv-row">
+        <div className="panel col gap-4 iv-rail" style={{ width: 44, flex: 'none', padding: 6, alignSelf: 'flex-start' }}>
+          {['질문지', '지원서'].map(t => (
+            <button key={t} onClick={() => setRail(t)} className="b2 m" style={{ writingMode: 'vertical-lr', padding: '10px 0', borderRadius: 4, letterSpacing: 2, background: rail === t ? 'var(--violet-50)' : undefined, color: rail === t ? 'var(--violet-600)' : 'var(--text-muted)' }}>{t}</button>
+          ))}
+        </div>
+        <section className="panel col iv-list" style={{ width: 360, flex: 'none' }}>
+          <div className="row" style={{ padding: '18px 20px', borderBottom: '1px solid var(--line)' }}>
+            <span className="h7 fill">{rail === '질문지' ? '면접 질문지' : '지원서'}</span>
+            {rail === '질문지' && <Button size="sm" variant="transparent" onClick={() => nav(`/applicants/${id}/questionnaire`)}>질문지 수정</Button>}
+          </div>
+          {rail === '질문지' ? (
+            <div className="timeline" style={{ padding: '12px 0' }}>
+              {sections.map(s => (
+                <div key={s.key}>
+                  <div className="tl-sec">{s.name}{s.badge && <Badge color={s.key === 'personal' ? 'violet' : 'grey'}>{s.badge}</Badge>}</div>
+                  {s.questions.length === 0 && <div className="tl-q c-disabled">질문이 없어요</div>}
+                  {s.questions.map(q => {
+                    const i = flat.findIndex(f => f.id === q.id)
+                    return <button key={q.id} className={`tl-q ${q.id === rec.cur ? 'cur' : i < doneIdx ? 'done' : ''}`} onClick={() => goto(i)}>{s.key === 'personal' && q.from ? `${q.from}: ` : ''}{q.text}</button>
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="col gap-24" style={{ padding: 20 }}>
+              {docQuestions.map((q, i) => <div key={q.id} className="col gap-8"><span className="b2 sb">{i + 1}. {q.title}</span><span className="b2 c-muted" style={{ whiteSpace: 'pre-line', lineHeight: 1.6 }}>{docAnswer[q.id]}</span></div>)}
+            </div>
+          )}
+        </section>
+
+        <section className="panel col fill">
+          <div className="col gap-12" style={{ padding: '28px 32px', borderBottom: '1px solid var(--line)' }}>
+            <span className="cap m c-subtle">{cur.sec.name}</span>
+            <span className="h6">{cur.text}</span>
+            {cur.follow?.filter(Boolean).length > 0 && <div className="b2 c-subtle" style={{ lineHeight: 1.6 }}>{cur.follow.filter(Boolean).map((f, i) => <div key={i}>{f}</div>)}</div>}
+            {cur.tags?.length > 0 && <div className="row gap-8"><span className="cap c-subtle">요구조건</span>{cur.tags.map(t => <span key={t} className="tag">{t}</span>)}</div>}
+          </div>
+          <div className="col gap-16 fill" style={{ padding: '24px 32px', overflow: 'auto' }}>
+            <span className="h7">답변 기록</span>
+            <textarea className="textarea" style={{ minHeight: rec.ended ? 88 : 220 }} placeholder="지원자의 답변을 기록하세요" value={rec.answers[cur.id] || ''} onChange={e => setRec(r => { r.answers[cur.id] = e.target.value })} />
+            {(rec.tails[cur.id] || []).map((t, i) => (
+              <div key={i} className="col gap-8" style={{ background: 'var(--bg-table)', borderRadius: 4, padding: '12px 14px' }}>
+                <div className="row gap-8"><Badge>꼬리 질문</Badge><span className="b1 sb">{t.q}</span></div>
+                <span className="b2 c-subtle">{t.a}</span>
+              </div>
+            ))}
+            {tailDraft ? (
+              <div className="col gap-8" style={{ background: 'var(--bg-table)', borderRadius: 4, padding: 12 }}>
+                <input className="input" autoFocus placeholder="꼬리 질문" value={tailDraft.q} onChange={e => setTailDraft(d => ({ ...d, q: e.target.value }))} />
+                <input className="input" placeholder="답변 요약" value={tailDraft.a} onChange={e => setTailDraft(d => ({ ...d, a: e.target.value }))} />
+                <div className="row gap-8" style={{ justifyContent: 'flex-end' }}><Button size="sm" variant="transparent" onClick={() => setTailDraft(null)}>취소</Button>
+                  <Button size="sm" variant="primary" disabled={!tailDraft.q.trim()} onClick={() => { setRec(r => { (r.tails[cur.id] ??= []).push(tailDraft) }); setTailDraft(null) }}>기록</Button></div>
+              </div>
+            ) : <div><Button size="sm" variant="transparent" onClick={() => setTailDraft({ q: '', a: '' })}><Plus size={14} />꼬리 질문 기록</Button></div>}
+            {rec.ended && (
+              <div className="col gap-16" style={{ marginTop: 12 }}>
+                <span className="h7">댓글 <span className="b1 r c-subtle">{(rec.comments[cur.id] || []).length}</span></span>
+                <Comments state={state} list={rec.comments[cur.id]}
+                  onAdd={t => setRec(r => { (r.comments[cur.id] ??= []).push({ id: 'ic' + Date.now(), author: ME, time: '방금', text: t, replies: [] }) })}
+                  onReply={(cid, t) => setRec(r => { r.comments[cur.id].find(c => c.id === cid).replies.push({ author: ME, time: '방금', text: t }) })} />
+              </div>
+            )}
+          </div>
+          <div className="row" style={{ padding: '12px 24px', borderTop: '1px solid var(--line)' }}>
+            <Button disabled={curIdx === 0} onClick={() => goto(curIdx - 1)}>이전 질문</Button><span className="spacer" />
+            <Button variant="subprimary" disabled={curIdx === flat.length - 1} onClick={() => goto(curIdx + 1)}>다음 질문</Button>
+          </div>
+        </section>
+
+        <section className="panel col gap-24 iv-side" style={{ width: 380, flex: 'none', padding: '24px 20px' }}>
+          {!rec.ended ? (
+            <>
+              <span className="h7">내 메모</span>
+              <div className="field"><span className="label">메모</span><textarea className="textarea" style={{ minHeight: 140 }} placeholder="메모를 입력하세요" value={rec.memo} onChange={e => setRec(r => { r.memo = e.target.value })} /></div>
+              <div className="sticky-bottom"><Button block variant="primary" onClick={end}>면접 종료</Button></div>
+            </>
+          ) : (
+            <>
+              <UnderTabs tabs={['내 평가', '다른 평가자 평가']} value={tab} onChange={setTab} />
+              {tab === '내 평가' ? (
+                <>
+                  <div className="col gap-12"><span className="h7">점수</span>
+                    {cur.max > 0
+                      ? <span className="row gap-6 b2 c-subtle"><ScoreInput value={mine.scores[cur.id]} max={cur.max} disabled={mine.submitted} onChange={v => setMine(m => { m.scores[cur.id] = v })} />/ {cur.max}점</span>
+                      : <span className="b2 c-subtle">배점이 없는 질문이에요</span>}
+                  </div>
+                  <div className="row b2"><span className="fill m">내 점수 합계</span><span className="c-violet m">{myTotal} / 100점</span></div>
+                  <div className="col gap-12"><span className="h7">평가 결과</span>
+                    <Select value={mine.result} placeholder="합격 / 보류 / 불합격" options={['합격', '보류', '불합격']} onChange={v => !mine.submitted && setMine(m => { m.result = v })} /></div>
+                  <div className="col gap-12"><span className="h7">총평</span>
+                    <textarea className="textarea" placeholder="기록을 참고해 총평을 작성해주세요." disabled={mine.submitted} value={mine.summary} onChange={e => setMine(m => { m.summary = e.target.value })} /></div>
+                  {mine.submitted
+                    ? <Button block onClick={() => setMine(m => { m.submitted = false })}>내 평가 수정</Button>
+                    : <Button block variant="primary" disabled={!mine.result || !mine.summary.trim()} onClick={() => { setMine(m => { m.submitted = true }); toast('내 평가를 제출했어요') }}>내 평가 제출</Button>}
+                </>
+              ) : (
+                <div className="card">
+                  {OTHERS.map(m => {
+                    const e = rec.evals[m]
+                    return (
+                      <div key={m} className="accordion-item">
+                        <button className="acc-head" onClick={() => e && setOpenAcc(o => ({ ...o, [m]: !o[m] }))}>
+                          <span className="sb fill" style={{ textAlign: 'left' }}>{memberName(state, m)}</span>
+                          {e?.submitted ? <><Badge color={e.result === '불합격' ? 'red' : e.result === '보류' ? 'grey' : 'violet'}>{e.result}</Badge><span className="m">{e.total} / 100점</span>{openAcc[m] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</> : <Badge color="grey">미작성</Badge>}
+                        </button>
+                        {openAcc[m] && e && (
+                          <div className="acc-body">
+                            <div className="row"><span className="fill c-subtle">점수</span><b className="sb">{e.scores[cur.id] ?? '—'} / {cur.max || 0}점</b></div>
+                            <div className="col gap-4"><span className="c-subtle">총평</span><span className="c-muted" style={{ lineHeight: 1.6 }}>{e.summary}</span></div>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+              <div className="sticky-bottom">
+                {st === '합격' || st === '불합격'
+                  ? <div className="row b2" style={{ background: 'var(--violet-50)', borderRadius: 4, padding: 12 }}><span className="fill">최종 결과</span><b className="c-violet">면접 {st}</b></div>
+                  : deciding
+                    ? <div className="col gap-8"><span className="b2 c-subtle">최종 면접 결과를 골라주세요</span><div className="row gap-8"><Button className="fill" variant="primary" onClick={() => decide(true)}>합격</Button><Button className="fill" variant="danger" onClick={() => decide(false)}>불합격</Button><Button variant="transparent" onClick={() => setDeciding(false)}>취소</Button></div></div>
+                    : <Button block variant="primary" disabled={!mine.submitted} onClick={() => setDeciding(true)}>최종 면접 결과 결정</Button>}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}

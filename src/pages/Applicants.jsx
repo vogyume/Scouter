@@ -1,0 +1,129 @@
+import { useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ListChecks } from 'lucide-react'
+import { useStore } from '../store.jsx'
+import { STAGES, PARTS, STATUS_OPTS, docQuestions } from '../data/mock.js'
+import { Button, ChipTabs, HeaderFilter, Pager, ScoreInput, SearchField, StatusDot } from '../components/ui.jsx'
+
+const PER = 10
+// 과제는 제출이 끝난 뒤에만 평가할 수 있다
+const TASK_READY = ['제출 완료', '합격', '불합격']
+
+// 면접 행 버튼: 질문지 저장 전 → 질문지 설계, 저장 후 → 면접 진행, 면접 종료 후 → 면접 평가, 결과 확정 → 없음
+export function interviewAction(a, state) {
+  const s = a.status.면접
+  if (s === '합격' || s === '불합격') return null
+  if (state.records[a.id]?.ended) return { label: '면접 평가', to: `/applicants/${a.id}/interview` }
+  if (state.questionnaireSaved[a.id]) return { label: '면접 진행', to: `/applicants/${a.id}/interview` }
+  return { label: '질문지 설계', to: `/applicants/${a.id}/questionnaire` }
+}
+
+// 서류 문항 배점 설정 (파트 전체 지원자에게 적용)
+function QuestionSetting({ onClose }) {
+  const { state, update, toast } = useStore()
+  const [draft, setDraft] = useState(state.docMax)
+  const total = Object.values(draft).reduce((s, v) => s + (Number(v) || 0), 0)
+  return (
+    <div className="card col gap-12" style={{ padding: 16 }}>
+      <div className="row gap-8"><span className="b1 sb fill">문항 설정</span><span className="cap c-subtle">서류 문항별 배점이에요. 이 파트 지원자 전체에 적용돼요.</span></div>
+      <div className="col" style={{ background: 'var(--bg-table)', borderRadius: 4, padding: '4px 16px' }}>
+        {docQuestions.map((q, i) => (
+          <div key={q.id} className="row gap-16 b2" style={{ minHeight: 44 }}>
+            <span className="fill">{i + 1}. {q.title}</span>
+            <span className="row gap-6 c-subtle"><ScoreInput value={draft[q.id]} max={100} onChange={v => setDraft(d => ({ ...d, [q.id]: v }))} />점</span>
+          </div>
+        ))}
+        <div style={{ height: 1, background: 'var(--line)' }} />
+        <div className="row b2" style={{ height: 44 }}><span className="fill sb">합계</span><b className="c-violet">{total}점</b></div>
+      </div>
+      <div className="row gap-8" style={{ justifyContent: 'flex-end' }}>
+        <Button size="sm" variant="transparent" onClick={onClose}>취소</Button>
+        <Button size="sm" variant="primary" onClick={() => { update(s => { s.docMax = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, Number(v) || 0])) }); toast('문항 배점을 저장했어요'); onClose() }}>저장</Button>
+      </div>
+    </div>
+  )
+}
+
+export default function Applicants() {
+  const { state } = useStore()
+  const nav = useNavigate()
+  const [sp, setSp] = useSearchParams()
+  const tab = STAGES.includes(sp.get('tab')) ? sp.get('tab') : '서류'
+  const [q, setQ] = useState('')
+  const [part, setPart] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const [setting, setSetting] = useState(false)
+
+  const rows = useMemo(() => state.applicants
+    .filter(a => a.status[tab])
+    .filter(a => !q || a.name.includes(q))
+    .filter(a => !part || a.part === part)
+    .filter(a => !status || a.status[tab] === status), [state.applicants, tab, q, part, status])
+  const pages = Math.max(1, Math.ceil(rows.length / PER))
+  const view = rows.slice((page - 1) * PER, page * PER)
+
+  const setTab = t => { setSp({ tab: t }); setPart(''); setStatus(''); setPage(1); setSetting(false) }
+  const open = a => {
+    if (tab === '과제' && !TASK_READY.includes(a.status.과제)) return
+    if (tab === '서류' || tab === '과제') return nav(`/applicants/${a.id}/eval/${tab}`)
+    if (tab === '면접') { const act = interviewAction(a, state); nav(act?.to ?? `/applicants/${a.id}/interview`) }
+  }
+
+  return (
+    <div className="page">
+      <div className="page-header"><span className="h4">지원자</span></div>
+      <div className="col gap-20">
+        <ChipTabs tabs={STAGES} value={tab} onChange={setTab} />
+        <section className="panel table-panel">
+          <div className="search-row">
+            <SearchField value={q} onChange={v => { setQ(v); setPage(1) }} />
+            <span className="spacer" />
+            {tab === '서류' && <Button size="md" onClick={() => setSetting(o => !o)}><ListChecks size={14} />문항 설정</Button>}
+            {tab === '면접' && <Button size="md" onClick={() => nav('/interview/common')}><ListChecks size={14} />공통 질문 설계</Button>}
+          </div>
+          {tab === '서류' && setting && <QuestionSetting onClose={() => setSetting(false)} />}
+          <div className="table-scroll">
+            <table className="table list-table">
+              <colgroup>
+                <col className="c-first" /><col className="c-m" /><col className="c-m" /><col className="c-m" />
+                {tab === '면접' ? <col className="c-m" /> : <><col className="c-m" /><col className="c-m" /></>}
+                <col className="c-m" /><col className="c-a" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th className="l">지원자 목록 · {rows.length}명</th>
+                  <th className="t-part"><HeaderFilter label="지원 파트" options={PARTS} value={part} onChange={v => { setPart(v); setPage(1) }} /></th>
+                  <th>학번</th><th>학과</th>
+                  {tab === '면접' ? <th>면접 일시</th> : <><th>현재 학기</th><th>출생년도</th></>}
+                  <th className="t-status"><HeaderFilter label="심사 상태" options={STATUS_OPTS[tab]} value={status} onChange={v => { setStatus(v); setPage(1) }} /></th>
+                  <th className="t-act">{tab === '서류' || tab === '과제' ? '평가' : ''}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.map(a => {
+                  const act = tab === '면접' ? interviewAction(a, state) : null
+                  const taskLocked = tab === '과제' && !TASK_READY.includes(a.status.과제)
+                  return (
+                    <tr key={a.id} className={tab !== '인큐베이팅' && !taskLocked ? 'click' : ''} onClick={() => open(a)}>
+                      <td className="l t-name">{a.name}</td>
+                      <td className="t-part">{a.part}</td><td>{a.studentId}</td><td>{a.dept}</td>
+                      {tab === '면접' ? <td>{a.interviewAt || '—'}</td> : <><td>{a.semester}</td><td>{a.birth}</td></>}
+                      <td className="t-status"><StatusDot status={a.status[tab]} /></td>
+                      <td className="t-act" onClick={e => e.stopPropagation()}>
+                        {(tab === '서류' || tab === '과제') && <Button size="sm" disabled={taskLocked} onClick={() => open(a)}>평가하기</Button>}
+                        {act && <Button size="sm" onClick={() => nav(act.to)}>{act.label}</Button>}
+                      </td>
+                    </tr>
+                  )
+                })}
+                {view.length === 0 && <tr><td colSpan={8} style={{ textAlign: 'center', height: 120, color: 'var(--text-subtle)' }}>조건에 맞는 지원자가 없어요</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} pages={pages} onChange={setPage} />
+        </section>
+      </div>
+    </div>
+  )
+}
