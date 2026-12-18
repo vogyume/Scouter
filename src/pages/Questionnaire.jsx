@@ -47,7 +47,7 @@ export default function Questionnaire() {
       <div className="page-header" style={{ paddingRight: 0 }}>
         <BackLink to="/applicants?tab=면접">지원자 목록</BackLink>
         <span className="spacer" />
-        <InfoBar items={[['이름', a.name], ['지원 파트', a.part], ['학번', a.studentId], ['학과', a.dept], ['면접 일시', a.interviewAt]]} />
+        <InfoBar items={[['이름', a.name], ['학번', a.studentId], ['학과', a.dept], ['면접 일시', a.interviewAt]]} />
       </div>
       <div className="body-row stretch eval-row">
         <section className="panel list-panel">

@@ -49,7 +49,7 @@ export default function Interview() {
       <div className="page-header" style={{ paddingRight: 0 }}>
         <BackLink to="/applicants?tab=면접">지원자 목록</BackLink>
         <span className="spacer" />
-        <InfoBar items={[['이름', a.name], ['지원 파트', a.part], ['심사 상태', st], ['학번', a.studentId], ['학과', a.dept], ['현재 학기', a.semester], ['출생년도', a.birth], ['지원일', a.appliedAt]]} />
+        <InfoBar items={[['이름', a.name], ['심사 상태', st], ['학번', a.studentId], ['학과', a.dept], ['현재 학기', a.semester], ['출생년도', a.birth], ['지원일', a.appliedAt]]} />
       </div>
       <div className="body-row stretch iv-row">
         <div className="panel col gap-4 iv-rail" style={{ width: 44, flex: 'none', padding: 6, alignSelf: 'flex-start' }}>

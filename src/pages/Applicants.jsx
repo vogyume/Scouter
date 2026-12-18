@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ListChecks } from 'lucide-react'
 import { useStore } from '../store.jsx'
-import { STAGES, PARTS, STATUS_OPTS, docQuestions } from '../data/mock.js'
+import { STAGES, STATUS_OPTS, docQuestions } from '../data/mock.js'
 import { Button, ChipTabs, HeaderFilter, Pager, ScoreInput, SearchField, StatusDot } from '../components/ui.jsx'
 
 const PER = 10
@@ -50,7 +50,6 @@ export default function Applicants() {
   const [sp, setSp] = useSearchParams()
   const tab = STAGES.includes(sp.get('tab')) ? sp.get('tab') : '서류'
   const [q, setQ] = useState('')
-  const [part, setPart] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const [setting, setSetting] = useState(false)
@@ -58,12 +57,11 @@ export default function Applicants() {
   const rows = useMemo(() => state.applicants
     .filter(a => a.status[tab])
     .filter(a => !q || a.name.includes(q))
-    .filter(a => !part || a.part === part)
-    .filter(a => !status || a.status[tab] === status), [state.applicants, tab, q, part, status])
+    .filter(a => !status || a.status[tab] === status), [state.applicants, tab, q, status])
   const pages = Math.max(1, Math.ceil(rows.length / PER))
   const view = rows.slice((page - 1) * PER, page * PER)
 
-  const setTab = t => { setSp({ tab: t }); setPart(''); setStatus(''); setPage(1); setSetting(false) }
+  const setTab = t => { setSp({ tab: t }); setStatus(''); setPage(1); setSetting(false) }
   const open = a => {
     if (tab === '과제' && !TASK_READY.includes(a.status.과제)) return
     if (tab === '서류' || tab === '과제') return nav(`/applicants/${a.id}/eval/${tab}`)
@@ -86,16 +84,14 @@ export default function Applicants() {
           <div className="table-scroll">
             <table className="table list-table">
               <colgroup>
-                <col className="c-first" /><col className="c-m" /><col className="c-m" /><col className="c-dept" />
-                {tab === '면접' ? <col className="c-m" /> : <><col className="c-m" /><col className="c-m" /></>}
+                <col className="c-first" /><col className="c-m" /><col className="c-dept" /><col className="c-m" /><col className="c-m" />
                 <col className="c-m" /><col className="c-a" />
               </colgroup>
               <thead>
                 <tr>
                   <th className="l">지원자 목록 · {rows.length}명</th>
-                  <th className="t-part"><HeaderFilter label="지원 파트" options={PARTS} value={part} onChange={v => { setPart(v); setPage(1) }} /></th>
-                  <th>학번</th><th>학과</th>
-                  {tab === '면접' ? <th>면접 일시</th> : <><th>현재 학기</th><th>출생년도</th></>}
+                  <th>학번</th><th>학과</th><th>현재 학기</th>
+                  {tab === '면접' ? <th>면접 일시</th> : <th>출생년도</th>}
                   <th className="t-status"><HeaderFilter label="심사 상태" options={STATUS_OPTS[tab]} value={status} onChange={v => { setStatus(v); setPage(1) }} /></th>
                   <th className="t-act">{tab === '서류' || tab === '과제' ? '평가' : ''}</th>
                 </tr>
@@ -107,8 +103,8 @@ export default function Applicants() {
                   return (
                     <tr key={a.id} className={tab !== '인큐베이팅' && !taskLocked ? 'click' : ''} onClick={() => open(a)}>
                       <td className="l t-name">{a.name}</td>
-                      <td className="t-part">{a.part}</td><td>{a.studentId}</td><td>{a.dept}</td>
-                      {tab === '면접' ? <td>{a.interviewAt || '—'}</td> : <><td>{a.semester}</td><td>{a.birth}</td></>}
+                      <td>{a.studentId}</td><td>{a.dept}</td><td>{a.semester}</td>
+                      {tab === '면접' ? <td>{a.interviewAt || '—'}</td> : <td>{a.birth}</td>}
                       <td className="t-status"><StatusDot status={a.status[tab]} /></td>
                       <td className="t-act" onClick={e => e.stopPropagation()}>
                         {(tab === '서류' || tab === '과제') && <Button size="sm" disabled={taskLocked} onClick={() => open(a)}>평가하기</Button>}
@@ -117,7 +113,7 @@ export default function Applicants() {
                     </tr>
                   )
                 })}
-                {view.length === 0 && <tr><td colSpan={8} style={{ textAlign: 'center', height: 120, color: 'var(--text-subtle)' }}>조건에 맞는 지원자가 없어요</td></tr>}
+                {view.length === 0 && <tr><td colSpan={7} style={{ textAlign: 'center', height: 120, color: 'var(--text-subtle)' }}>조건에 맞는 지원자가 없어요</td></tr>}
               </tbody>
             </table>
           </div>
