@@ -43,24 +43,41 @@ export default function Interview() {
     setDeciding(false); toast(`${a.name} · 면접 ${pass ? '합격' : '불합격'}으로 정했어요`)
   }
   const doneIdx = flat.findIndex(q => q.id === rec.cur)
-  // 타임라인 레일: 첫 점부터 마지막 점까지 한 줄 + 현재 질문까지 진행 레일 (섹션 제목에서도 끊기지 않게)
+  // 타임라인 레일: 첫 점~마지막 점 한 줄 + 진행 레일(레일 전체 길이 기준 그라디언트, 현재 질문까지 드러냄)
+  // 진행 레일은 질문을 옮길 때만 스르륵 채워지고, 첫 진입·창 크기 변경 때는 바로 맞춘다.
   const tlRef = useRef(null)
   const [railPos, setRailPos] = useState(null)
+  const measureRail = () => {
+    const el = tlRef.current
+    if (!el) return setRailPos(null)
+    const dots = [...el.querySelectorAll('.tl-q')]
+    if (dots.length < 2) return setRailPos(null)
+    const y = d => d.offsetTop + 19 // 점 중심
+    const top = y(dots[0]), end = y(dots[dots.length - 1])
+    dots.forEach(d => d.style.setProperty('--t', ((y(d) - top) / (end - top)).toFixed(3))) // 점 색 = 같은 위치의 레일 색
+    const cur = el.querySelector('.tl-q.cur')
+    setRailPos({ top, end, cur: cur ? y(cur) : null })
+  }
+  const holdStill = () => {
+    const el = tlRef.current
+    if (!el) return
+    el.classList.add('tl-still')
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('tl-still')))
+  }
+  useLayoutEffect(() => { holdStill(); measureRail() }, [rail]) // 첫 진입·탭 전환: 동작 없이
+  useLayoutEffect(() => { measureRail() }, [rec.cur, flat.length]) // 질문 이동: 채워지는 동작
   useLayoutEffect(() => {
     const el = tlRef.current
-    if (!el) { setRailPos(null); return }
-    const measure = () => {
-      const dots = [...el.querySelectorAll('.tl-q')]
-      if (dots.length < 2) return setRailPos(null)
-      const y = d => d.offsetTop + 19 // 점 중심
-      const cur = el.querySelector('.tl-q.cur')
-      setRailPos({ top: y(dots[0]), end: y(dots[dots.length - 1]), cur: cur ? y(cur) : null })
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
+    if (!el) return
+    let last = null
+    const ro = new ResizeObserver(([e]) => {
+      const size = Math.round(e.contentRect.width) + 'x' + Math.round(e.contentRect.height)
+      if (last && last !== size) { holdStill(); measureRail() }
+      last = size
+    })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [rail, rec.cur, flat.length])
+  }, [rail])
 
   return (
     <div className="page">
@@ -83,7 +100,7 @@ export default function Interview() {
           {rail === '질문지' ? (
             <div className="timeline" ref={tlRef} style={{ padding: '12px 0' }}>
               {railPos && <span className="tl-rail" style={{ top: railPos.top, height: railPos.end - railPos.top }} />}
-              {railPos?.cur != null && <span className="tl-rail done" style={{ top: railPos.top, height: railPos.cur - railPos.top }} />}
+              {railPos && <span className="tl-prog" style={{ top: railPos.top, height: (railPos.cur ?? railPos.top) - railPos.top }}><span style={{ height: railPos.end - railPos.top }} /></span>}
               {sections.map(s => (
                 <div key={s.key}>
                   <div className="tl-sec">{s.name}{s.badge && <Badge color={s.key === 'personal' ? 'violet' : 'grey'}>{s.badge}</Badge>}</div>
