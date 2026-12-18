@@ -221,12 +221,16 @@ a { color: inherit; text-decoration: none; }
 .timeline { position: relative; }
 .iv-rail { border-radius: 4px; padding: 8px 4px; } /* Figma 세로 탭: r4, 여백 8/4 */
 .tl-rail { position: absolute; z-index: 1; left: 27px; width: 2px; border-radius: 1px; background: var(--grey-200); pointer-events: none; }
-.tl-rail.done { background: var(--violet-300); }
+/* 진행 레일: 레일 전체 길이의 그라디언트를 깔고, 감싼 칸의 높이만 늘려 현재 질문까지 드러냄 */
+.tl-prog { position: absolute; z-index: 1; left: 27px; width: 2px; border-radius: 1px; overflow: hidden; pointer-events: none; transition: height .4s cubic-bezier(.2, .8, .2, 1); }
+.tl-prog > span { display: block; width: 2px; background: linear-gradient(to bottom, var(--violet-200), var(--violet-500)); }
 .tl-q::after { z-index: 2; } /* 현재 질문 배경이 불투명해도 레일이 위에 보이도록 */
-.tl-q::after { content: ''; position: absolute; left: 24px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid var(--grey-300); box-sizing: border-box; }
-.tl-q.done::after { border-color: var(--violet-300); background: var(--violet-300); }
-.tl-q.cur { background: var(--violet-50); color: var(--violet-600); font-weight: 600; }
-.tl-q.cur::after { width: 16px; height: 16px; left: 20px; top: 11px; border: 4px solid var(--violet-500); background: #fff; }
+.tl-q::after { content: ''; position: absolute; left: 24px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid var(--grey-300); box-sizing: border-box; transition: all .2s ease; }
+.tl-q.done::after { --c: color-mix(in srgb, var(--violet-500) calc(var(--t, 0) * 100%), var(--violet-200)); border-color: var(--c); background: var(--c); }
+.tl-q.cur { background: linear-gradient(90deg, var(--violet-50), rgb(244 243 255 / 0)); color: var(--violet-600); font-weight: 600; }
+.tl-q.cur::after { width: 16px; height: 16px; left: 20px; top: 11px; border: 4px solid var(--violet-500); background: #fff; transition-delay: .25s; } /* 진행 레일이 닿을 즈음 켜짐 */
+.tl-still .tl-prog, .tl-still .tl-q::after { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .tl-prog, .tl-q::after { transition: none; } }
 .tl-q:hover:not(.cur) { background: var(--bg-table); }
 
 .comment { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; }
