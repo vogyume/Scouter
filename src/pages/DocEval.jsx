@@ -146,6 +146,11 @@ export default function DocEval() {
                       <AnswerText text={answers[q.id]} />
                     </div>
                   </div>
+                  {selQ === q.id && (
+                    <div className="q-comments-inline" onClick={e => e.stopPropagation()}>
+                      <Comments inputFirst state={state} list={comments[q.id]} placeholder="댓글을 입력하고 Enter로 추가" onAdd={t => addComment(q.id, t)} onReply={(cid, t) => addReply(q.id, cid, t)} />
+                    </div>
+                  )}
                 </div>
               )
             })}
