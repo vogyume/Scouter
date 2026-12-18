@@ -279,7 +279,8 @@ a { color: inherit; text-decoration: none; }
 .qcard:hover .hover-only, .qcard:focus-within .hover-only { opacity: 1; }
 
 /* 표 마지막 [평가] 열은 가로 스크롤 시 오른쪽 고정 */
-.list-table { min-width: 1060px; }
+.list-table { min-width: 1020px; }
+.list-table col.c-dept { width: 200px; } /* 학과는 이름이 길어 폭 고정 */
 .table-scroll .t-act { position: sticky; right: 0; z-index: 1; }
 
 /* ───────── 반응형 ───────── */
@@ -291,7 +292,7 @@ a { color: inherit; text-decoration: none; }
   .q-comments { width: auto; }
 }
 @media (max-width: 1600px) {
-  .list-table col.c-m { width: 128px; } .list-table col.c-a { width: 112px; }
+  .list-table col.c-m { width: 120px; } .list-table col.c-a { width: 112px; }
 }
 @media (max-width: 1440px) {
   .side-panel { width: 360px; }

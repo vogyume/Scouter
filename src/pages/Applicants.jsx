@@ -86,7 +86,7 @@ export default function Applicants() {
           <div className="table-scroll">
             <table className="table list-table">
               <colgroup>
-                <col className="c-first" /><col className="c-m" /><col className="c-m" /><col className="c-m" />
+                <col className="c-first" /><col className="c-m" /><col className="c-m" /><col className="c-dept" />
                 {tab === '면접' ? <col className="c-m" /> : <><col className="c-m" /><col className="c-m" /></>}
                 <col className="c-m" /><col className="c-a" />
               </colgroup>
