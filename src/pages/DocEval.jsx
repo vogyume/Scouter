@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { MessageSquare, Plus, Minus } from 'lucide-react'
 import { useStore, memberName } from '../store.jsx'
@@ -70,6 +70,21 @@ export default function DocEval() {
   const [tab, setTab] = useState('내 평가')
   const [openOthers, setOpenOthers] = useState({})
   const [deciding, setDeciding] = useState(false)
+  // 댓글 칸을 선택한 문항 제목과 같은 높이에 연다
+  const qColRef = useRef(null)
+  const [cmTop, setCmTop] = useState(0)
+  useLayoutEffect(() => {
+    const col = qColRef.current
+    if (!col) return
+    const measure = () => {
+      const b = col.querySelector(`[data-q="${selQ}"]`)
+      setCmTop(b ? Math.max(0, b.offsetTop - col.offsetTop + 10) : 0) // qa-block 안쪽 여백 10
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(col)
+    return () => ro.disconnect()
+  }, [selQ])
   if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
 
   const evals = state.docEvals[key] || {}
@@ -118,11 +133,11 @@ export default function DocEval() {
         </section>
 
         <section className="panel fill answer-panel">
-          <div className="col gap-48 fill">
+          <div className="col gap-48 fill" ref={qColRef}>
             {questions.map((q, i) => {
               const n = (comments[q.id] || []).length
               return (
-                <div key={q.id} className={`qa-block ${selQ === q.id ? 'sel' : ''}`} onClick={() => setSelQ(q.id)}>
+                <div key={q.id} data-q={q.id} className={`qa-block ${selQ === q.id ? 'sel' : ''}`} onClick={() => setSelQ(q.id)}>
                   <div className="qa">
                     <span className="qa-num">{i + 1}</span>
                     <div className="col gap-16 fill">
@@ -135,7 +150,7 @@ export default function DocEval() {
               )
             })}
           </div>
-          <div className="col gap-12 q-comments">
+          <div className="col gap-12 q-comments" style={{ '--cm-top': `${cmTop}px` }}>
             <div className="row gap-12 b2 m c-muted">{qIndex + 1}번 문항<span className="fill" style={{ height: 1, background: 'var(--grey-200)' }} /></div>
             <Comments inputFirst state={state} list={comments[selQ]} placeholder="댓글을 입력하고 Enter로 추가" onAdd={t => addComment(selQ, t)} onReply={(cid, t) => addReply(selQ, cid, t)} />
           </div>
