@@ -67,15 +67,38 @@ export default function Interview() {
     el.classList.add('tl-still')
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('tl-still')))
   }
-  useLayoutEffect(() => { holdStill(); measureRail() }, [rail]) // 첫 진입·탭 전환: 동작 없이
-  useLayoutEffect(() => { measureRail() }, [rec.cur, flat.length]) // 질문 이동: 채워지는 동작
+  // 질문지 목록 자동 스크롤: 패널 아래 20%는 비워 두고(목록 끝이 80% 선 위로 올라가지 않음),
+  // 넘칠 때만 현재 질문 바로 앞 항목의 윗선을 위에서 12px에 맞춘다. 사용자가 직접 스크롤하지 않아도 됨.
+  const followCur = smooth => {
+    const el = tlRef.current
+    if (!el || getComputedStyle(el).overflowY === 'visible') return
+    el.style.paddingBottom = Math.round(el.clientHeight * 0.2) + 'px'
+    const items = [...el.querySelectorAll('.tl-sec, .tl-q')]
+    const i = items.findIndex(n => n.classList.contains('cur'))
+    if (i < 0) return
+    const top = i === 0 ? 0 : items[i - 1].offsetTop - 12
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTo({ top, behavior: smooth && !reduce ? 'smooth' : 'auto' })
+    updateFade()
+  }
+  // 위·아래로 가려진 질문이 있을 때만 가장자리 페이드
+  const updateFade = () => {
+    const el = tlRef.current
+    if (!el) return
+    const reserve = parseFloat(el.style.paddingBottom) || 0
+    el.classList.toggle('fade-top', el.scrollTop > 1)
+    el.classList.toggle('fade-bottom', el.scrollTop + el.clientHeight < el.scrollHeight - reserve - 1)
+  }
+  useLayoutEffect(() => { holdStill(); measureRail(); followCur(false) }, [rail]) // 첫 진입·탭 전환: 동작 없이
+  useLayoutEffect(() => { measureRail(); followCur(true) }, [rec.cur, flat.length]) // 질문 이동: 채워지는 동작
   useLayoutEffect(() => {
     const el = tlRef.current
     if (!el) return
     let last = null
     const ro = new ResizeObserver(([e]) => {
-      const size = Math.round(e.contentRect.width) + 'x' + Math.round(e.contentRect.height)
-      if (last && last !== size) { holdStill(); measureRail() }
+      const b = e.borderBoxSize?.[0]
+      const size = Math.round(b ? b.inlineSize : e.contentRect.width) + 'x' + Math.round(b ? b.blockSize : e.contentRect.height)
+      if (last && last !== size) { holdStill(); measureRail(); followCur(false) }
       last = size
     })
     ro.observe(el)
@@ -101,7 +124,7 @@ export default function Interview() {
             {rail === '질문지' && <Button size="sm" variant="transparent" onClick={() => nav(`/applicants/${id}/questionnaire`)}>질문지 수정</Button>}
           </div>
           {rail === '질문지' ? (
-            <div className="timeline" ref={tlRef} style={{ padding: '12px 0' }}>
+            <div className="timeline tl-scroll" ref={tlRef} style={{ padding: '12px 0' }} onScroll={updateFade}>
               {railPos && <span className="tl-rail" style={{ top: railPos.top, height: railPos.end - railPos.top }} />}
               {railPos && <span className="tl-prog" style={{ top: railPos.top, height: (railPos.cur ?? railPos.top) - railPos.top }}><span style={{ height: railPos.end - railPos.top }} /></span>}
               {sections.map(s => (
