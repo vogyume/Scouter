@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useStore, memberName } from '../store.jsx'
 import { ME, docQuestions, docAnswer } from '../data/mock.js'
 import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs, resultColor } from '../components/ui.jsx'
@@ -16,7 +16,6 @@ export default function Interview() {
   const [rail, setRail] = useState('질문지')
   const [tab, setTab] = useState('내 평가')
   const [openAcc, setOpenAcc] = useState({})
-  const [tailDraft, setTailDraft] = useState(null)
   const a = state.applicants.find(x => x.id === id)
   if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
 
@@ -154,26 +153,11 @@ export default function Interview() {
           <div className="col gap-12" style={{ padding: '28px 32px', borderBottom: '1px solid var(--line)' }}>
             <span className="cap m c-subtle">{cur.sec.name}</span>
             <span className="h6">{cur.text}</span>
-            {cur.follow?.filter(Boolean).length > 0 && <div className="b2 c-subtle" style={{ lineHeight: 1.6 }}>{cur.follow.filter(Boolean).map((f, i) => <div key={i}>{f}</div>)}</div>}
             {cur.tags?.length > 0 && <div className="row gap-8"><span className="cap c-subtle">요구조건</span>{cur.tags.map(t => <span key={t} className="tag">{t}</span>)}</div>}
           </div>
           <div className="col gap-16 fill" style={{ padding: '24px 32px', overflow: 'auto' }}>
             <span className="h7">답변 기록</span>
             <textarea className="textarea" style={{ minHeight: rec.ended ? 88 : 220 }} placeholder="지원자의 답변을 기록하세요" value={rec.answers[cur.id] || ''} onChange={e => setRec(r => { r.answers[cur.id] = e.target.value })} />
-            {(rec.tails[cur.id] || []).map((t, i) => (
-              <div key={i} className="col gap-8" style={{ background: 'var(--bg-table)', borderRadius: 4, padding: '12px 14px' }}>
-                <div className="row gap-8"><Badge>꼬리 질문</Badge><span className="b1 sb">{t.q}</span></div>
-                <span className="b2 c-subtle">{t.a}</span>
-              </div>
-            ))}
-            {tailDraft ? (
-              <div className="col gap-8" style={{ background: 'var(--bg-table)', borderRadius: 4, padding: 12 }}>
-                <input className="input" autoFocus placeholder="꼬리 질문" value={tailDraft.q} onChange={e => setTailDraft(d => ({ ...d, q: e.target.value }))} />
-                <input className="input" placeholder="답변 요약" value={tailDraft.a} onChange={e => setTailDraft(d => ({ ...d, a: e.target.value }))} />
-                <div className="row gap-8" style={{ justifyContent: 'flex-end' }}><Button size="sm" variant="transparent" onClick={() => setTailDraft(null)}>취소</Button>
-                  <Button size="sm" variant="primary" disabled={!tailDraft.q.trim()} onClick={() => { setRec(r => { (r.tails[cur.id] ??= []).push(tailDraft) }); setTailDraft(null) }}>기록</Button></div>
-              </div>
-            ) : <div><Button size="sm" variant="transparent" onClick={() => setTailDraft({ q: '', a: '' })}><Plus size={14} />꼬리 질문 기록</Button></div>}
             {rec.ended && (
               <div className="col gap-16" style={{ marginTop: 12 }}>
                 <span className="h7">댓글 <span className="b1 r c-subtle">{(rec.comments[cur.id] || []).length}</span></span>

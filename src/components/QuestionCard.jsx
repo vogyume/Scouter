@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { GripVertical, X } from 'lucide-react'
 import { ScoreInput, Select } from './ui.jsx'
 
-// 개인 질문 · 공통 질문 카드 (질문 / 배점 / 꼬리 질문 / 요구조건 / 질문자)
+// 개인 질문 · 공통 질문 카드 (질문 / 배점 / 요구조건 / 질문자)
 // 상태: 기본 · 마우스 올림(드래그 핸들 + 삭제 버튼) · 끄는 중(그림자 + 놓을 위치 선) — Figma '질문 카드 · 상태'
 export default function QuestionCard({ q, members, onChange, onRemove, over, handle, dragging }) {
   const [adding, setAdding] = useState(false)
@@ -21,8 +21,6 @@ export default function QuestionCard({ q, members, onChange, onRemove, over, han
               <span className="row gap-8 b2 c-muted" style={{ flex: 'none' }}><ScoreInput value={q.max} max={over ? -1 : 100} onChange={v => ch(n => { n.max = v })} />점</span>
             </div>
             {q.from && <span className="cap c-subtle">근거 · {q.from}</span>}
-            <textarea className="qcard-follow" value={(q.follow || []).join('\n')} placeholder="- 꼬리 질문을 한 줄씩 적어주세요"
-              onChange={e => ch(n => { n.follow = e.target.value.split('\n') })} />
           </div>
           <div className="row gap-4" style={{ flexWrap: 'wrap' }}>
             {(q.tags || []).map((t, i) => <span key={i} className="tag">{t}<button className="hover-only" aria-label="요구조건 빼기" onClick={() => ch(n => { n.tags.splice(i, 1) })}><X size={11} /></button></span>)}
