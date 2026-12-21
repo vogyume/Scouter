@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { MessageSquare, Plus, Minus } from 'lucide-react'
+import { MessageSquare, ChevronDown, ChevronUp } from 'lucide-react'
 import { useStore, memberName } from '../store.jsx'
 import { ME, docQuestions, docAnswer, taskQuestions, taskAnswer } from '../data/mock.js'
 import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs, resultColor } from '../components/ui.jsx'
@@ -102,6 +102,7 @@ export function QaComments({ questions, answers, comments = {}, onAdd, onReply, 
 }
 
 const OTHERS = ['m2', 'm3', 'm4']
+const shortResult = r => (r || '').replace(/^(서류|과제)\s*/, '') // '서류 합격' → '합격' (면접 평가와 같은 표기)
 
 export default function DocEval() {
   const { id, stage } = useParams()
@@ -115,8 +116,7 @@ export default function DocEval() {
   const a = state.applicants.find(x => x.id === id)
   const peers = state.applicants.filter(x => x.status[stage] && x.part === a?.part)
   const [tab, setTab] = useState('내 평가')
-  const [openOthers, setOpenOthers] = useState({})
-  const [deciding, setDeciding] = useState(false)
+  const [openAcc, setOpenAcc] = useState({})
   if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
 
   const evals = state.docEvals[key] || {}
@@ -130,19 +130,21 @@ export default function DocEval() {
   const setMine = fn => update(s => { s.docEvals[key] ??= {}; s.docEvals[key][ME] ??= { scores: {}, notes: {}, summary: '', result: '', submitted: false }; fn(s.docEvals[key][ME]) })
   const addComment = (qid, text) => update(s => { s.docComments[key] ??= {}; s.docComments[key][qid] ??= []; s.docComments[key][qid].push({ id: 'c' + Date.now(), author: ME, time: '방금', text, replies: [] }) })
   const addReply = (qid, cid, text) => update(s => { s.docComments[key][qid].find(c => c.id === cid).replies.push({ author: ME, time: '방금', text }) })
-  const submitted = OTHERS.map(m => evals[m]).filter(e => e?.submitted)
-  const all = [...submitted, ...(mine.submitted ? [mine] : [])]
-  const avg = all.length ? (all.reduce((s, e) => s + questions.reduce((t, q) => t + (Number(e.scores[q.id]) || 0), 0), 0) / all.length) : 0
+  // 면접 평가와 같은 양식: 내 평가를 제출해야 '다른 평가자 평가'·'결과 결정' 탭이 열림
+  const view = mine.submitted ? tab : '내 평가'
+  const sumOf = e => questions.reduce((t, q) => t + (Number(e.scores?.[q.id]) || 0), 0)
+  const team = [mine, ...OTHERS.map(m => evals[m])].filter(e => e?.submitted)
+  const avg = team.length ? Math.round(team.reduce((s, e) => s + sumOf(e), 0) / team.length) : 0
+  const st = a.status[stage]
+  const decided = st === '합격' || st === '불합격'
+  const next = stage === '서류' ? '과제' : '면접'
 
-  const decide = pass => {
-    update(s => {
-      const ap = s.applicants.find(x => x.id === id)
-      ap.status[stage] = pass ? '합격' : '불합격'
-      if (pass) { const next = stage === '서류' ? '과제' : '면접'; ap.stage = next; ap.status[next] = next === '면접' ? '일정 미배정' : '공지 전' }
-    })
-    setDeciding(false)
-    toast(`${a.name} · ${stage} ${pass ? '합격' : '불합격'}으로 정했어요`)
-  }
+  const decide = pass => update(s => {
+    const ap = s.applicants.find(x => x.id === id)
+    ap.status[stage] = pass ? '합격' : '불합격'
+    if (pass) { ap.stage = next; ap.status[next] = next === '면접' ? '일정 미배정' : '공지 전' }
+  })
+  const undecide = () => update(s => { const ap = s.applicants.find(x => x.id === id); ap.status[stage] = '평가 중'; ap.stage = stage; delete ap.status[next] })
 
   return (
     <div className="page">
@@ -168,8 +170,9 @@ export default function DocEval() {
         </section>
 
         <section className="panel side-panel" style={{ gap: 28 }}>
-          <UnderTabs tabs={['내 평가', '다른 평가자 평가']} value={tab} onChange={setTab} />
-          {tab === '내 평가' ? (
+          <UnderTabs tabs={['내 평가', '다른 평가자 평가', '결과 결정']} value={view} onChange={setTab}
+            locked={mine.submitted ? [] : ['다른 평가자 평가', '결과 결정']} lockedHint="내 평가를 제출하면 열려요" />
+          {view === '내 평가' ? (
             <>
               {scored.map(q => (
                 <div key={q.id} className="col gap-16">
@@ -180,17 +183,6 @@ export default function DocEval() {
                   <div className="card" style={{ overflow: 'hidden' }}>
                     <textarea className="textarea eval-note" placeholder="평가 내용을 입력해 주세요" disabled={mine.submitted}
                       value={mine.notes[q.id] || ''} onChange={e => setMine(m => { m.notes[q.id] = e.target.value })} />
-                    <button className="row b2 c-neutral" style={{ width: '100%', height: 44, padding: '0 8px 0 14px', borderTop: '1px solid var(--line)' }} onClick={() => setOpenOthers(o => ({ ...o, [q.id]: !o[q.id] }))}>
-                      <span className="fill" style={{ textAlign: 'left' }}>다른 평가자 보기</span>{openOthers[q.id] ? <Minus size={14} /> : <Plus size={14} />}
-                    </button>
-                    {openOthers[q.id] && (
-                      <div className="col gap-8" style={{ padding: '0 12px 12px' }}>
-                        {OTHERS.map(m => evals[m]?.submitted && (
-                          <div key={m} className="b2"><b className="sb">{memberName(state, m)}</b> <span className="c-subtle">· {evals[m].scores[q.id]}점</span><div className="c-muted">{evals[m].notes?.[q.id] || '작성한 내용이 없어요'}</div></div>
-                        ))}
-                        {!OTHERS.some(m => evals[m]?.submitted) && <span className="b2 c-subtle">아직 제출한 평가자가 없어요</span>}
-                      </div>
-                    )}
                   </div>
                 </div>
               ))}
@@ -205,29 +197,38 @@ export default function DocEval() {
                   : <Button block variant="primary" disabled={!valid} onClick={() => { setMine(m => { m.submitted = true }); update(s => { const ap = s.applicants.find(x => x.id === id); if (ap.status[stage] === '평가 대기') ap.status[stage] = '평가 중' }); toast('내 평가를 제출했어요') }}>내 평가 제출하기</Button>}
               </div>
             </>
+          ) : view === '다른 평가자 평가' ? (
+            <div className="card">
+              {OTHERS.map(m => {
+                const e = evals[m]?.submitted ? evals[m] : null
+                return (
+                  <div key={m} className="accordion-item">
+                    <button className="acc-head" onClick={() => e && setOpenAcc(o => ({ ...o, [m]: !o[m] }))}>
+                      <span className="r fill" style={{ textAlign: 'left' }}>{memberName(state, m)}</span>
+                      {e ? <><Badge color={resultColor(e.result)}>{shortResult(e.result)}</Badge><span className="m">{sumOf(e)} / {MAX}점</span>{openAcc[m] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</> : <Badge color="grey">미작성</Badge>}
+                    </button>
+                    {openAcc[m] && e && (
+                      <div className="acc-body">
+                        {scored.map((q, i) => <div key={q.id} className="row"><span className="fill c-subtle">{i + 1}번 문항</span><span className="m">{e.scores[q.id] ?? '—'} / {q.max}점</span></div>)}
+                        <div className="col gap-4"><span className="c-subtle">총평</span><span className="c-muted" style={{ lineHeight: 1.6 }}>{e.summary || '작성한 총평이 없어요'}</span></div>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           ) : (
             <>
-              <div className="row" style={{ background: 'var(--bg-table)', borderRadius: 4, padding: '14px 12px' }}>
-                <span className="b2 c-muted fill">{stage} 평균 점수 (제출자 {all.length}명 기준)</span>
-                <span className="h7 bd c-violet">{all.length ? avg.toFixed(1) : '—'} / {MAX}</span>
+              <div className="col gap-12"><span className="h7">평가 현황</span>
+                <div className="row b2"><span className="fill r">제출한 평가자</span><span className="c-violet m">{team.length} / {OTHERS.length + 1}명</span></div>
+                <div className="row b2"><span className="fill r">평균 점수</span><span className="c-violet m">{avg} / {MAX}점</span></div>
+                <div className="row gap-6">{['합격', '불합격'].map(r => <Badge key={r} color={resultColor(r)}>{r} {team.filter(e => shortResult(e.result) === r).length}</Badge>)}</div>
               </div>
-              <div className="col gap-8">
-                {OTHERS.map(m => {
-                  const e = evals[m]
-                  const sc = e?.submitted ? questions.reduce((t, q) => t + (Number(e.scores[q.id]) || 0), 0) : null
-                  return (
-                    <div key={m} className="card row gap-8" style={{ padding: '12px 12px', height: 44 }}>
-                      <span className="b2 sb fill">{memberName(state, m)}</span>
-                      {e?.submitted ? <><Badge color={resultColor(e.result)}>{e.result}</Badge><span className="b2">{sc} / {MAX}</span></> : <Badge color="grey">미작성</Badge>}
-                    </div>
-                  )
-                })}
+              <div className="sticky-bottom">
+                {decided
+                  ? <div className="col gap-12"><div className="row b2"><span className="fill r">최종 결과</span><span className="c-violet m">{stage} {st}</span></div><Button block onClick={undecide}>결과 수정</Button></div>
+                  : <div className="col gap-8"><span className="b2 c-subtle">최종 {stage} 결과를 골라주세요</span><div className="row gap-8"><Button className="fill" onClick={() => decide(true)}>합격</Button><Button className="fill" onClick={() => decide(false)}>불합격</Button></div></div>}
               </div>
-              {a.status[stage] === '합격' || a.status[stage] === '불합격'
-                ? <div className="row gap-8 b2" style={{ background: 'var(--violet-50)', borderRadius: 4, padding: 12 }}><span className="fill">최종 결과</span><b className="c-violet">{stage} {a.status[stage]}</b></div>
-                : deciding
-                  ? <div className="col gap-8"><span className="b2 c-subtle">최종 결과를 골라주세요</span><div className="row gap-8"><Button className="fill" variant="primary" onClick={() => decide(true)}>{stage} 합격</Button><Button className="fill" variant="danger" onClick={() => decide(false)}>{stage} 불합격</Button><Button variant="transparent" onClick={() => setDeciding(false)}>취소</Button></div></div>
-                  : <Button block variant="primary" onClick={() => setDeciding(true)}>최종 {stage} 평가</Button>}
             </>
           )}
         </section>
