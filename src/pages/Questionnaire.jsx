@@ -1,29 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { MessageSquare } from 'lucide-react'
 import { useStore } from '../store.jsx'
-import { docQuestions, docAnswer, taskQuestions, taskAnswer } from '../data/mock.js'
+import { ME, docQuestions, docAnswer, taskQuestions, taskAnswer } from '../data/mock.js'
 import { BackLink, Button, UnderTabs } from '../components/ui.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
 import SortableList from '../components/SortableList.jsx'
-import { InfoBar, AnswerText } from './DocEval.jsx'
-
-export function AnswerList({ questions, answers, comments = {} }) {
-  return (
-    <div className="col gap-48">
-      {questions.map((q, i) => (
-        <div key={q.id} className="qa">
-          <span className="qa-num">{i + 1}</span>
-          <div className="col gap-16 fill">
-            <div className="row gap-8"><span className="h7 bd fill">{q.title}</span>
-              {(comments[q.id] || []).length > 0 && <span className="row gap-4 cap c-subtle"><MessageSquare size={14} />{comments[q.id].length}</span>}</div>
-            <AnswerText text={answers[q.id]} />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
+import { InfoBar, QaComments } from './DocEval.jsx'
 
 export default function Questionnaire() {
   const { id } = useParams()
@@ -41,6 +23,9 @@ export default function Questionnaire() {
   const done = peers.filter(p => state.questionnaireSaved[p.id]).length
 
   const setList = fn => update(s => { s.personal[id] ??= []; fn(s.personal[id]); s.questionnaireSaved[id] = false })
+  const cKey = tab === '지원서' ? id : `${id}_과제`
+  const addComment = (qid, text) => update(s => { s.docComments[cKey] ??= {}; (s.docComments[cKey][qid] ??= []).push({ id: 'c' + Date.now(), author: ME, time: '방금', text, replies: [] }) })
+  const addReply = (qid, cid, text) => update(s => { s.docComments[cKey][qid].find(c => c.id === cid).replies.push({ author: ME, time: '방금', text }) })
   const add = () => { if (!draft.trim()) return; setList(l => l.push({ id: 'pq' + Date.now(), text: draft.trim(), max: 0, follow: [], tags: [], asker: null })); setDraft('') }
 
   return (
@@ -60,9 +45,9 @@ export default function Questionnaire() {
         </section>
         <section className="panel fill col gap-32 main-panel">
           <UnderTabs tabs={['지원서', '과제']} value={tab} onChange={setTab} />
-          {tab === '지원서'
-            ? <AnswerList questions={docQuestions} answers={docAnswer} comments={state.docComments[id]} />
-            : <AnswerList questions={taskQuestions} answers={taskAnswer} />}
+          {/* 서류·과제 평가와 같은 댓글 스레드를 공유 */}
+          <QaComments key={cKey} questions={tab === '지원서' ? docQuestions : taskQuestions} answers={tab === '지원서' ? docAnswer : taskAnswer}
+            comments={state.docComments[cKey]} state={state} onAdd={addComment} onReply={addReply} />
         </section>
         <section className="panel side-panel" style={{ gap: 12 }}>
           <div className="col gap-12">

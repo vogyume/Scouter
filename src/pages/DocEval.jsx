@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { MessageSquare, Plus, Minus } from 'lucide-react'
 import { useStore, memberName } from '../store.jsx'
 import { ME, docQuestions, docAnswer, taskQuestions, taskAnswer } from '../data/mock.js'
-import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs } from '../components/ui.jsx'
+import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs, resultColor } from '../components/ui.jsx'
 
 export function InfoBar({ items }) {
   return (
@@ -53,23 +53,9 @@ export function AnswerText({ text }) {
   return <div className="answer">{String(text ?? '').split(/\r?\n/).filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</div>
 }
 
-const OTHERS = ['m2', 'm3', 'm4']
-
-export default function DocEval() {
-  const { id, stage } = useParams()
-  const nav = useNavigate()
-  const { state, update, toast } = useStore()
-  const isTask = stage === '과제'
-  const questions = isTask ? taskQuestions : docQuestions.map(q => ({ ...q, max: state.docMax?.[q.id] ?? q.max }))
-  const answers = isTask ? taskAnswer : docAnswer
-  const MAX = questions.reduce((s, q) => s + q.max, 0)
-  const key = isTask ? `${id}_과제` : id
-  const a = state.applicants.find(x => x.id === id)
-  const peers = state.applicants.filter(x => x.status[stage] && x.part === a?.part)
-  const [selQ, setSelQ] = useState(questions[0].id)
-  const [tab, setTab] = useState('내 평가')
-  const [openOthers, setOpenOthers] = useState({})
-  const [deciding, setDeciding] = useState(false)
+// 문항 목록 + 선택한 문항 옆 댓글 칸 (서류·과제 평가, 질문지 설계 공용)
+export function QaComments({ questions, answers, comments = {}, onAdd, onReply, state }) {
+  const [selQ, setSelQ] = useState(questions[0]?.id)
   // 댓글 칸을 선택한 문항 제목과 같은 높이에 연다
   const qColRef = useRef(null)
   const [cmTop, setCmTop] = useState(0)
@@ -85,6 +71,52 @@ export default function DocEval() {
     ro.observe(col)
     return () => ro.disconnect()
   }, [selQ])
+  const qIndex = questions.findIndex(q => q.id === selQ)
+  const box = qid => <Comments inputFirst state={state} list={comments[qid]} placeholder="댓글을 입력하고 Enter로 추가" onAdd={t => onAdd(qid, t)} onReply={(cid, t) => onReply(qid, cid, t)} />
+  return (
+    <div className="qa-cm">
+      <div className="col gap-48 fill" ref={qColRef}>
+        {questions.map((q, i) => {
+          const n = (comments[q.id] || []).length
+          return (
+            <div key={q.id} data-q={q.id} className={`qa-block ${selQ === q.id ? 'sel' : ''}`} onClick={() => setSelQ(q.id)}>
+              <div className="qa">
+                <span className="qa-num">{i + 1}</span>
+                <div className="col gap-16 fill">
+                  <div className="row gap-8"><span className="h7 bd fill">{q.title}</span>
+                    {n > 0 && <span className="row gap-4 cap c-violet" title="댓글"><MessageSquare size={14} />{n}</span>}</div>
+                  <AnswerText text={answers[q.id]} />
+                </div>
+              </div>
+              {selQ === q.id && <div className="q-comments-inline" onClick={e => e.stopPropagation()}>{box(q.id)}</div>}
+            </div>
+          )
+        })}
+      </div>
+      <div className="col gap-12 q-comments" style={{ '--cm-top': `${cmTop}px` }}>
+        <div className="row gap-12 b2 m c-muted">{qIndex + 1}번 문항<span className="fill" style={{ height: 1, background: 'var(--grey-200)' }} /></div>
+        {box(selQ)}
+      </div>
+    </div>
+  )
+}
+
+const OTHERS = ['m2', 'm3', 'm4']
+
+export default function DocEval() {
+  const { id, stage } = useParams()
+  const nav = useNavigate()
+  const { state, update, toast } = useStore()
+  const isTask = stage === '과제'
+  const questions = isTask ? taskQuestions : docQuestions.map(q => ({ ...q, max: state.docMax?.[q.id] ?? q.max }))
+  const answers = isTask ? taskAnswer : docAnswer
+  const MAX = questions.reduce((s, q) => s + q.max, 0)
+  const key = isTask ? `${id}_과제` : id
+  const a = state.applicants.find(x => x.id === id)
+  const peers = state.applicants.filter(x => x.status[stage] && x.part === a?.part)
+  const [tab, setTab] = useState('내 평가')
+  const [openOthers, setOpenOthers] = useState({})
+  const [deciding, setDeciding] = useState(false)
   if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
 
   const evals = state.docEvals[key] || {}
@@ -101,7 +133,6 @@ export default function DocEval() {
   const submitted = OTHERS.map(m => evals[m]).filter(e => e?.submitted)
   const all = [...submitted, ...(mine.submitted ? [mine] : [])]
   const avg = all.length ? (all.reduce((s, e) => s + questions.reduce((t, q) => t + (Number(e.scores[q.id]) || 0), 0), 0) / all.length) : 0
-  const qIndex = questions.findIndex(q => q.id === selQ)
 
   const decide = pass => {
     update(s => {
@@ -133,32 +164,7 @@ export default function DocEval() {
         </section>
 
         <section className="panel fill answer-panel">
-          <div className="col gap-48 fill" ref={qColRef}>
-            {questions.map((q, i) => {
-              const n = (comments[q.id] || []).length
-              return (
-                <div key={q.id} data-q={q.id} className={`qa-block ${selQ === q.id ? 'sel' : ''}`} onClick={() => setSelQ(q.id)}>
-                  <div className="qa">
-                    <span className="qa-num">{i + 1}</span>
-                    <div className="col gap-16 fill">
-                      <div className="row gap-8"><span className="h7 bd fill">{q.title}</span>
-                        {n > 0 && <span className="row gap-4 cap c-violet" title="댓글"><MessageSquare size={14} />{n}</span>}</div>
-                      <AnswerText text={answers[q.id]} />
-                    </div>
-                  </div>
-                  {selQ === q.id && (
-                    <div className="q-comments-inline" onClick={e => e.stopPropagation()}>
-                      <Comments inputFirst state={state} list={comments[q.id]} placeholder="댓글을 입력하고 Enter로 추가" onAdd={t => addComment(q.id, t)} onReply={(cid, t) => addReply(q.id, cid, t)} />
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-          <div className="col gap-12 q-comments" style={{ '--cm-top': `${cmTop}px` }}>
-            <div className="row gap-12 b2 m c-muted">{qIndex + 1}번 문항<span className="fill" style={{ height: 1, background: 'var(--grey-200)' }} /></div>
-            <Comments inputFirst state={state} list={comments[selQ]} placeholder="댓글을 입력하고 Enter로 추가" onAdd={t => addComment(selQ, t)} onReply={(cid, t) => addReply(selQ, cid, t)} />
-          </div>
+          <QaComments key={key} questions={questions} answers={answers} comments={comments} state={state} onAdd={addComment} onReply={addReply} />
         </section>
 
         <section className="panel side-panel" style={{ gap: 28 }}>
@@ -212,7 +218,7 @@ export default function DocEval() {
                   return (
                     <div key={m} className="card row gap-8" style={{ padding: '12px 12px', height: 44 }}>
                       <span className="b2 sb fill">{memberName(state, m)}</span>
-                      {e?.submitted ? <><Badge color={e.result.includes('불합격') ? 'red' : 'violet'}>{e.result}</Badge><span className="b2">{sc} / {MAX}</span></> : <Badge color="grey">미작성</Badge>}
+                      {e?.submitted ? <><Badge color={resultColor(e.result)}>{e.result}</Badge><span className="b2">{sc} / {MAX}</span></> : <Badge color="grey">미작성</Badge>}
                     </div>
                   )
                 })}

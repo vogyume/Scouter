@@ -141,6 +141,7 @@ a { color: inherit; text-decoration: none; }
 .badge.grey { background: var(--grey-op-100); color: var(--text-muted); }
 .badge.red { background: var(--red-50); color: var(--red-600); }
 .badge.green { background: var(--green-50); color: var(--green-600); }
+.badge.yellow { background: var(--yellow-50); color: var(--yellow-800); }
 .badge.num { min-width: 24px; height: 24px; justify-content: center; padding: 0 8px; font-size: 13px; }
 .tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 4px; background: var(--violet-50); color: var(--violet-600); font-size: 12px; font-weight: 500; gap: 4px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 4px; background: var(--grey-op-100); font-size: 13px; font-weight: 500; }
@@ -152,6 +153,8 @@ a { color: inherit; text-decoration: none; }
 .under-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); }
 .under-tabs button { height: 40px; padding: 0 4px; margin-right: 12px; font-size: 15px; font-weight: 500; color: var(--text-subtle); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .under-tabs button.sel { color: var(--text-neutral); font-weight: 600; border-color: var(--text-neutral); }
+.under-tabs button:last-child { margin-right: 0; }
+.under-tabs button.locked { display: inline-flex; align-items: center; gap: 4px; color: var(--text-disabled); cursor: not-allowed; } /* 내 평가 제출 전 잠금 */
 .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: #b8aef4; flex: none; }
 .dot.done { background: #816fec; } .dot.out { background: var(--grey-300); }
 .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--text-muted); }
@@ -215,7 +218,8 @@ a { color: inherit; text-decoration: none; }
 .answer { font-size: 15px; color: var(--text-neutral); line-height: 1.47; display: flex; flex-direction: column; gap: 8px; word-break: keep-all; overflow-wrap: anywhere; }
 .answer p { margin: 0; }
 .answer { max-width: 680px; } /* 넓은 화면에서도 읽기 좋은 줄 길이 유지 */
-.answer-panel > .col.fill { max-width: 760px; } /* 선택 박스가 글보다 넓게 늘어나지 않게, 댓글 칸은 바로 옆에 */
+.qa-cm { display: flex; gap: 32px; }
+.qa-cm > .col.fill { max-width: 760px; } /* 선택 박스가 글보다 넓게 늘어나지 않게, 댓글 칸은 바로 옆에 */
 .page:has(.design-row) { max-width: 1600px; } /* 평가 설계는 입력 폼이라 기존 폭 유지 */
 
 /* 타임라인 (면접 질문지) */
@@ -281,7 +285,7 @@ a { color: inherit; text-decoration: none; }
 
 /* 상세 화면 3단 (취합본: 목록 168 · 본문 · 오른쪽 420) */
 .main-panel { padding: 32px; }
-.answer-panel { padding: 32px; display: flex; gap: 32px; }
+.answer-panel { padding: 32px; }
 .q-comments { width: 240px; flex: none; margin-top: var(--cm-top, 0px); transition: margin-top .2s ease; } /* 선택한 문항 옆에 열림 */
 .side-panel { width: 420px; flex: none; padding: 24px 20px; display: flex; flex-direction: column; }
 .eval-note { border: 0; border-radius: 0; min-height: 132px; padding: 16px 14px; }

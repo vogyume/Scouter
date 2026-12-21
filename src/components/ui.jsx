@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ChevronDown, Search, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Lock, Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export function Button({ variant = 'secondary', size = 'md', block, className = '', children, ...p }) {
@@ -18,6 +18,8 @@ export function BackLink({ to, children }) {
 export function Badge({ color = 'violet', className = '', children }) {
   return <span className={`badge ${color} ${className}`}>{children}</span>
 }
+
+export const resultColor = r => (r?.includes('불합격') ? 'grey' : r === '보류' ? 'yellow' : 'violet') // 합격 보라 · 보류 노랑 · 불합격 회색
 
 export function Switch({ on, onChange, disabled, label }) {
   return <button role="switch" aria-checked={on} aria-label={label} disabled={disabled} className={`switch ${on ? 'on' : ''}`} onClick={() => onChange?.(!on)} />
@@ -39,10 +41,12 @@ export function ChipTabs({ tabs, value, onChange }) {
   )
 }
 
-export function UnderTabs({ tabs, value, onChange }) {
+export function UnderTabs({ tabs, value, onChange, locked = [], lockedHint }) {
   return (
     <div className="under-tabs">
-      {tabs.map(t => <button key={t} className={t === value ? 'sel' : ''} onClick={() => onChange(t)}>{t}</button>)}
+      {tabs.map(t => locked.includes(t)
+        ? <button key={t} className="locked" disabled title={lockedHint}><Lock size={13} strokeWidth={2.4} />{t}</button>
+        : <button key={t} className={t === value ? 'sel' : ''} onClick={() => onChange(t)}>{t}</button>)}
     </div>
   )
 }

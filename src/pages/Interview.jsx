@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
 import { useStore, memberName } from '../store.jsx'
 import { ME, docQuestions, docAnswer } from '../data/mock.js'
-import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs } from '../components/ui.jsx'
+import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs, resultColor } from '../components/ui.jsx'
 import { Comments, InfoBar } from './DocEval.jsx'
 
 const OTHERS = ['m2', 'm3', 'm4']
@@ -17,7 +17,6 @@ export default function Interview() {
   const [tab, setTab] = useState('내 평가')
   const [openAcc, setOpenAcc] = useState({})
   const [tailDraft, setTailDraft] = useState(null)
-  const [deciding, setDeciding] = useState(false)
   const a = state.applicants.find(x => x.id === id)
   if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
 
@@ -31,6 +30,10 @@ export default function Interview() {
   const mine = rec.evals[ME] || { scores: {}, result: '', summary: '', submitted: false }
   const myTotal = Object.values(mine.scores).reduce((s, v) => s + (Number(v) || 0), 0)
   const st = a.status.면접
+  const decided = st === '합격' || st === '불합격'
+  const view = mine.submitted ? tab : '내 평가' // 내 평가를 제출해야 다른 탭이 열림
+  const team = [{ m: ME, ...mine, total: myTotal }, ...OTHERS.map(m => rec.evals[m] && { m, ...rec.evals[m] })].filter(t => t?.submitted)
+  const avg = team.length ? Math.round(team.reduce((s, t) => s + (Number(t.total) || 0), 0) / team.length) : 0
 
   const setRec = fn => update(s => {
     s.records[id] ??= emptyRecord(rec.cur); fn(s.records[id])
@@ -40,8 +43,8 @@ export default function Interview() {
   const end = () => { update(s => { s.records[id] ??= emptyRecord(rec.cur); s.records[id].ended = true; s.applicants.find(x => x.id === id).status.면접 = '미제출' }); toast('면접을 종료했어요. 이제 평가를 작성해 주세요') }
   const decide = pass => {
     update(s => { const ap = s.applicants.find(x => x.id === id); ap.status.면접 = pass ? '합격' : '불합격'; if (pass) { ap.stage = '인큐베이팅'; ap.status.인큐베이팅 = '인큐베이팅 중' } })
-    setDeciding(false); toast(`${a.name} · 면접 ${pass ? '합격' : '불합격'}으로 정했어요`)
   }
+  const undecide = () => update(s => { const ap = s.applicants.find(x => x.id === id); ap.status.면접 = '미제출'; ap.stage = '면접'; delete ap.status.인큐베이팅 })
   const doneIdx = flat.findIndex(q => q.id === rec.cur)
   // 타임라인 레일: 첫 점~마지막 점 한 줄 + 진행 레일(레일 전체 길이 기준 그라디언트, 현재 질문까지 드러냄)
   // 진행 레일은 질문을 옮길 때만 스르륵 채워지고, 첫 진입·창 크기 변경 때는 바로 맞춘다.
@@ -167,15 +170,29 @@ export default function Interview() {
             </>
           ) : (
             <>
-              <UnderTabs tabs={['내 평가', '다른 평가자 평가']} value={tab} onChange={setTab} />
-              {tab === '내 평가' ? (
+              <UnderTabs tabs={['내 평가', '다른 평가자 평가', '결과 결정']} value={view} onChange={setTab}
+                locked={mine.submitted ? [] : ['다른 평가자 평가', '결과 결정']} lockedHint="내 평가를 제출하면 열려요" />
+              {view === '결과 결정' ? (
+                <>
+                  <div className="col gap-12"><span className="h7">평가 현황</span>
+                    <div className="row b2"><span className="fill r">제출한 평가자</span><span className="c-violet m">{team.length} / {OTHERS.length + 1}명</span></div>
+                    <div className="row b2"><span className="fill r">평균 점수</span><span className="c-violet m">{avg} / 100점</span></div>
+                    <div className="row gap-6">{['합격', '보류', '불합격'].map(r => <Badge key={r} color={resultColor(r)}>{r} {team.filter(t => t.result === r).length}</Badge>)}</div>
+                  </div>
+                  <div className="sticky-bottom">
+                    {decided
+                      ? <div className="col gap-12"><div className="row b2"><span className="fill r">최종 결과</span><span className="c-violet m">면접 {st}</span></div><Button block onClick={undecide}>결과 수정</Button></div>
+                      : <div className="col gap-8"><span className="b2 c-subtle">최종 면접 결과를 골라주세요</span><div className="row gap-8"><Button className="fill" onClick={() => decide(true)}>합격</Button><Button className="fill" onClick={() => decide(false)}>불합격</Button></div></div>}
+                  </div>
+                </>
+              ) : view === '내 평가' ? (
                 <>
                   <div className="col gap-12"><span className="h7">점수</span>
                     {cur.max > 0
                       ? <span className="row gap-6 b2 c-subtle"><ScoreInput value={mine.scores[cur.id]} max={cur.max} disabled={mine.submitted} onChange={v => setMine(m => { m.scores[cur.id] = v })} />/ {cur.max}점</span>
                       : <span className="b2 c-subtle">배점이 없는 질문이에요</span>}
                   </div>
-                  <div className="row b2"><span className="fill m">내 점수 합계</span><span className="c-violet m">{myTotal} / 100점</span></div>
+                  <div className="row b2"><span className="fill r">내 점수 합계</span><span className="c-violet m">{myTotal} / 100점</span></div>
                   <div className="col gap-12"><span className="h7">평가 결과</span>
                     <Select value={mine.result} placeholder="합격 / 보류 / 불합격" options={['합격', '보류', '불합격']} onChange={v => !mine.submitted && setMine(m => { m.result = v })} /></div>
                   <div className="col gap-12"><span className="h7">총평</span>
@@ -191,12 +208,12 @@ export default function Interview() {
                     return (
                       <div key={m} className="accordion-item">
                         <button className="acc-head" onClick={() => e && setOpenAcc(o => ({ ...o, [m]: !o[m] }))}>
-                          <span className="sb fill" style={{ textAlign: 'left' }}>{memberName(state, m)}</span>
-                          {e?.submitted ? <><Badge color={e.result === '불합격' ? 'red' : e.result === '보류' ? 'grey' : 'violet'}>{e.result}</Badge><span className="m">{e.total} / 100점</span>{openAcc[m] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</> : <Badge color="grey">미작성</Badge>}
+                          <span className="r fill" style={{ textAlign: 'left' }}>{memberName(state, m)}</span>
+                          {e?.submitted ? <><Badge color={resultColor(e.result)}>{e.result}</Badge><span className="m">{e.total} / 100점</span>{openAcc[m] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</> : <Badge color="grey">미작성</Badge>}
                         </button>
                         {openAcc[m] && e && (
                           <div className="acc-body">
-                            <div className="row"><span className="fill c-subtle">점수</span><b className="sb">{e.scores[cur.id] ?? '—'} / {cur.max || 0}점</b></div>
+                            <div className="row"><span className="fill c-subtle">점수</span><span className="m">{e.scores[cur.id] ?? '—'} / {cur.max || 0}점</span></div>
                             <div className="col gap-4"><span className="c-subtle">총평</span><span className="c-muted" style={{ lineHeight: 1.6 }}>{e.summary}</span></div>
                           </div>
                         )}
@@ -205,13 +222,6 @@ export default function Interview() {
                   })}
                 </div>
               )}
-              <div className="sticky-bottom">
-                {st === '합격' || st === '불합격'
-                  ? <div className="row b2" style={{ background: 'var(--violet-50)', borderRadius: 4, padding: 12 }}><span className="fill">최종 결과</span><b className="c-violet">면접 {st}</b></div>
-                  : deciding
-                    ? <div className="col gap-8"><span className="b2 c-subtle">최종 면접 결과를 골라주세요</span><div className="row gap-8"><Button className="fill" variant="primary" onClick={() => decide(true)}>합격</Button><Button className="fill" variant="danger" onClick={() => decide(false)}>불합격</Button><Button variant="transparent" onClick={() => setDeciding(false)}>취소</Button></div></div>
-                    : <Button block variant="primary" disabled={!mine.submitted} onClick={() => setDeciding(true)}>최종 면접 결과 결정</Button>}
-              </div>
             </>
           )}
         </section>
