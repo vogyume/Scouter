@@ -67,16 +67,23 @@ export default function Interview() {
     el.classList.add('tl-still')
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('tl-still')))
   }
-  // 질문지 목록 자동 스크롤: 패널 아래 20%는 비워 두고(목록 끝이 80% 선 위로 올라가지 않음),
-  // 넘칠 때만 현재 질문 바로 앞 항목의 윗선을 위에서 12px에 맞춘다. 사용자가 직접 스크롤하지 않아도 됨.
+  // 질문지 목록 자동 스크롤: 패널 아래 20%는 비워 둔다(목록 끝이 80% 선 위로 올라가지 않음).
+  // 현재 질문이 위쪽 80% 안에 있으면 그대로 두고, 아래 20%로 들어가면 80% 선까지만 올리고,
+  // 위로 가려지면 바로 앞 항목까지 보일 만큼만 내린다. 사용자가 직접 스크롤하지 않아도 됨.
   const followCur = smooth => {
     const el = tlRef.current
     if (!el || getComputedStyle(el).overflowY === 'visible') return
     el.style.paddingBottom = Math.round(el.clientHeight * 0.2) + 'px'
     const items = [...el.querySelectorAll('.tl-sec, .tl-q')]
     const i = items.findIndex(n => n.classList.contains('cur'))
-    if (i < 0) return
-    const top = i === 0 ? 0 : items[i - 1].offsetTop - 12
+    if (i < 0) return updateFade()
+    const cur = items[i], st = el.scrollTop, line = el.clientHeight * 0.8
+    const bottom = cur.offsetTop + cur.offsetHeight - st
+    const topWanted = (i > 0 ? items[i - 1].offsetTop : 0) - 12
+    let top = st
+    if (bottom > line) top = st + (bottom - line)
+    else if (topWanted < st) top = Math.max(0, topWanted)
+    if (Math.abs(top - st) < 1) return updateFade()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollTo({ top, behavior: smooth && !reduce ? 'smooth' : 'auto' })
     updateFade()
@@ -97,9 +104,10 @@ export default function Interview() {
     let last = null
     const ro = new ResizeObserver(([e]) => {
       const b = e.borderBoxSize?.[0]
-      const size = Math.round(b ? b.inlineSize : e.contentRect.width) + 'x' + Math.round(b ? b.blockSize : e.contentRect.height)
-      if (last && last !== size) { holdStill(); measureRail(); followCur(false) }
-      last = size
+      const w = Math.round(b ? b.inlineSize : e.contentRect.width), h = Math.round(b ? b.blockSize : e.contentRect.height)
+      if (last && last.w !== w) { holdStill(); measureRail(); followCur(false) } // 폭이 바뀌면 줄바꿈이 달라져 즉시 맞춤
+      else if (last && last.h !== h) followCur(true) // 높이만 바뀌면(가운데 내용 길이 차이) 같은 규칙으로 부드럽게
+      last = { w, h }
     })
     ro.observe(el)
     return () => ro.disconnect()
