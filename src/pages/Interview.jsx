@@ -74,15 +74,12 @@ export default function Interview() {
     const el = tlRef.current
     if (!el || getComputedStyle(el).overflowY === 'visible') return
     el.style.paddingBottom = Math.round(el.clientHeight * 0.2) + 'px'
-    const items = [...el.querySelectorAll('.tl-sec, .tl-q')]
-    const i = items.findIndex(n => n.classList.contains('cur'))
-    if (i < 0) return updateFade()
-    const cur = items[i], st = el.scrollTop, line = el.clientHeight * 0.6
-    const bottom = cur.offsetTop + cur.offsetHeight - st
-    const topWanted = (i > 0 ? items[i - 1].offsetTop : 0) - 12
-    let top = st
-    if (bottom > line) top = st + (bottom - line)
-    else if (topWanted < st) top = Math.max(0, topWanted)
+    const cur = el.querySelector('.tl-q.cur')
+    if (!cur) return updateFade()
+    // 질문 위치만으로 스크롤 값을 정해 내려갈 때와 올라갈 때 같은 자리에 오도록 한다
+    // 아래끝을 60% 선에 맞추고(그 위 질문은 스크롤 0), 끝에서는 하단 20% 여백에서 멈춘다
+    const st = el.scrollTop, max = el.scrollHeight - el.clientHeight
+    const top = Math.min(max, Math.max(0, cur.offsetTop + cur.offsetHeight - el.clientHeight * 0.6))
     if (Math.abs(top - st) < 1) return updateFade()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollTo({ top, behavior: smooth && !reduce ? 'smooth' : 'auto' })
