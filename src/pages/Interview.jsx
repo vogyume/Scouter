@@ -73,11 +73,11 @@ export default function Interview() {
   const followCur = smooth => {
     const el = tlRef.current
     if (!el || getComputedStyle(el).overflowY === 'visible') return
-    el.style.paddingBottom = Math.round(el.clientHeight * 0.2) + 'px'
+    el.style.paddingBottom = Math.round(el.clientHeight * 0.25) + 'px'
     const items = [...el.querySelectorAll('.tl-sec, .tl-q')]
     const i = items.findIndex(n => n.classList.contains('cur'))
     if (i < 0) return updateFade()
-    const cur = items[i], st = el.scrollTop, line = el.clientHeight * 0.8
+    const cur = items[i], st = el.scrollTop, line = el.clientHeight * 0.75
     const bottom = cur.offsetTop + cur.offsetHeight - st
     const topWanted = (i > 0 ? items[i - 1].offsetTop : 0) - 12
     let top = st
