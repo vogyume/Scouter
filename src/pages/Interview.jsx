@@ -132,7 +132,7 @@ export default function Interview() {
         <section className="panel col iv-list" style={{ width: 360, flex: 'none' }}>
           <div className="row" style={{ padding: '18px 20px', borderBottom: '1px solid var(--line)' }}>
             <span className="h7 fill">{rail === '질문지' ? '면접 질문지' : '지원서'}</span>
-            {rail === '질문지' && <Button size="sm" variant="transparent" style={{ borderRadius: 'var(--r-sm)' }} onClick={() => nav(`/applicants/${id}/questionnaire`)}>질문지 수정</Button>}
+            {rail === '질문지' && <Button size="sm" variant="transparent" style={{ borderRadius: 'var(--r-sm)', marginRight: -10 }} /* 버튼 상자가 아니라 글자 끝을 여백에 맞춘다 */ onClick={() => nav(`/applicants/${id}/questionnaire`)}>질문지 수정</Button>}
           </div>
           {rail === '질문지' ? (
             <div className="timeline tl-scroll" ref={tlRef} style={{ padding: '16px 0' }} onScroll={updateFade}>

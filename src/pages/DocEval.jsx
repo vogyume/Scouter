@@ -37,8 +37,8 @@ function MemoMenu({ onEdit, onDelete }) {
       <button className="icon-btn" aria-label="메모 더보기" aria-expanded={open} onClick={() => setOpen(o => !o)}><MoreVertical size={16} /></button>
       {open && (
         <div className="more-menu">
-          <button onClick={() => { setOpen(false); onEdit() }}><Pencil size={18} />수정하기</button>
-          <button onClick={() => { setOpen(false); onDelete() }}><Trash2 size={18} />삭제하기</button>
+          <button onClick={() => { setOpen(false); onEdit() }}><Pencil size={16} />수정하기</button>
+          <button onClick={() => { setOpen(false); onDelete() }}><Trash2 size={16} />삭제하기</button>
         </div>
       )}
     </span>

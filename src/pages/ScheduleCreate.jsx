@@ -87,7 +87,7 @@ export default function ScheduleCreate() {
           </div>
           {mode === '희망' && cur && !hopes.length && <span className="b2 c-subtle">{cur.name} 님이 낸 희망 시간이 없어요</span>}
           <WeekGrid start={start} hopes={hopes} hopeOnly={mode === '희망'} onPick={cur ? place : undefined}
-            events={all.map(e => e.id === sel && cur ? { ...e, hint: '클릭으로 일정 제거' } : { ...e, muted: true })}
+            events={all.map(e => e.id === sel && cur ? { ...e, color: 'var(--violet-500)', hint: '클릭으로 일정 제거' } : { ...e, muted: true })}
             onEvent={e => { if (e.id === sel) put(sel, { at: null }) }} />
         </section>
       </div>

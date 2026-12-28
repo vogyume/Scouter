@@ -151,12 +151,11 @@ a { color: inherit; text-decoration: none; }
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 4px; background: var(--grey-op-100); font-size: 13px; font-weight: 500; }
 .chip button { color: var(--text-subtle); display: inline-grid; }
 .chip-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.mail-page .chip-tabs { gap: 0; } /* 메일은 개선 범위에서 제외 */
 .chip-tab { flex: none; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--text-muted); }
 .chip-tab:hover { background: var(--grey-op-100); }
 .chip-tab.sel { background: var(--grey-op-200); color: var(--text-neutral); font-weight: 600; }
 .under-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); }
-.under-tabs button { height: 40px; padding: 0 4px; margin-right: 12px; font-size: 15px; font-weight: 500; color: var(--text-subtle); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.under-tabs button { flex: none; white-space: nowrap; height: 40px; padding: 0 4px; margin-right: 12px; font-size: 15px; font-weight: 500; color: var(--text-subtle); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .under-tabs button.sel { color: var(--text-neutral); font-weight: 600; border-color: var(--text-neutral); }
 .under-tabs button:last-child { margin-right: 0; }
 .under-tabs button.locked { display: inline-flex; align-items: center; gap: 4px; color: var(--text-disabled); cursor: not-allowed; } /* 내 평가 제출 전 잠금 */
@@ -241,7 +240,7 @@ a { color: inherit; text-decoration: none; }
 .tl-sec { padding: 6px 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .tl-q { padding: 10px 14px; border-radius: var(--r-md); font-size: 14px; color: var(--text-neutral); text-align: left; width: 100%; line-height: 1.45; }
 .tl-q.done { color: var(--text-subtle); }
-.tl-q.cur { background: rgb(91 77 255 / .07); color: var(--violet-500); font-weight: 700; } /* 선택한 질문만 색 처리 */
+.tl-q.cur { background: rgb(91 77 255 / .07); color: var(--violet-500); font-weight: 600; } /* 선택한 질문만 색 처리 */
 .timeline { position: relative; }
 .timeline.tl-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none; } /* 패널 높이 안에서만 보이고 현재 질문을 따라 저절로 움직임 */
 .timeline.tl-scroll::-webkit-scrollbar { display: none; }
@@ -262,8 +261,8 @@ a { color: inherit; text-decoration: none; }
 .memo-head { display: flex; align-items: center; min-height: 20px; }
 .memo-more { position: relative; flex: none; margin: -4px -6px -4px 4px; }
 .memo-more .icon-btn { color: var(--text-subtle); }
-.more-menu { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; width: 164px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 10px rgba(0, 0, 0, .1); display: flex; flex-direction: column; }
-.more-menu button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--text-neutral); text-align: left; }
+.more-menu { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; width: 120px; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 3px 10px rgba(0, 0, 0, .1); display: flex; flex-direction: column; }
+.more-menu button { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-neutral); text-align: left; }
 .more-menu button:hover, .more-menu button:focus-visible { background: var(--grey-op-100); }
 
 /* 면접관 채팅 */
@@ -367,11 +366,13 @@ a { color: inherit; text-decoration: none; }
   /* 좁은 화면: 옆 메모 칸 대신 선택한 문항 바로 아래에 메모을 연다 */
   .q-comments { display: none !important; }
   .q-comments-inline { display: block !important; margin: 16px 0 0 34px; cursor: default; }
+  /* 면접: 양옆을 줄여 가운데(질문·메모)를 절반쯤 확보한다 */
+  .iv-list { width: 300px !important; }
+  .iv-side { width: 320px !important; }
+  .iv-side .under-tabs { gap: 0; } /* 탭 간격 20 → 12 */
 }
 @media (max-width: 1440px) {
   .side-panel { width: 360px; }
-  .iv-list { width: 300px !important; }
-  .iv-side { width: 320px !important; }
 }
 @media (max-width: 1279px) {
   .viewport { padding: 28px 24px; }

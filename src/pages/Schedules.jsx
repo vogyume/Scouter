@@ -71,7 +71,7 @@ export function WeekGrid({ start, events, hopes = [], hopeOnly, onPick, onEvent 
                 })}
                 {withLanes(events.filter(e => e.at.startsWith(key))).map(ev => (
                   <button key={ev.id} className={`week-ev ${ev.muted ? 'muted' : ''}`} onClick={() => onEvent?.(ev)}
-                    style={{ '--ev': colorOf(ev.part), top: top(ev.s) + 1, height: INTERVIEW_MINS / 60 * HOUR - 2, left: `calc(${ev.lane / ev.lanes * 100}% + 1px)`, width: `calc(${100 / ev.lanes}% - 3px)` }}>
+                    style={{ '--ev': ev.color ?? colorOf(ev.part), top: top(ev.s) + 1, height: INTERVIEW_MINS / 60 * HOUR - 2, left: `calc(${ev.lane / ev.lanes * 100}% + 1px)`, width: `calc(${100 / ev.lanes}% - 3px)` }}>
                     <span className="week-ev-name">{ev.name}</span>
                     <EventInfo ev={ev} day={di} up={ev.s >= 19 * 60} hint={ev.hint} />
                   </button>
