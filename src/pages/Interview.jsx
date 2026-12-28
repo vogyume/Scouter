@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useStore, memberName } from '../store.jsx'
-import { buildSections, isDecided, ivStatus } from '../lib/interview.js'
+import { buildSections, isClosed, isDecided, ivStatus } from '../lib/interview.js'
 import { ME, docQuestions, docAnswer } from '../data/mock.js'
 import { Badge, BackLink, Button, ScoreInput, Select, UnderTabs, resultColor } from '../components/ui.jsx'
 import { Comments, InfoBar, editMemo, memoCount, removeMemo } from './DocEval.jsx'
@@ -44,6 +44,13 @@ export default function Interview() {
   const [tab, setTab] = useState(['합격', '불합격'].includes(a?.status.면접) ? '결과 결정' : '내 평가') // 평가 보기로 들어오면 결과부터
   const [openAcc, setOpenAcc] = useState({})
   const [drafts, setDrafts] = useState({}) // 질문별로 쓰던 메모
+  // 면접 화면에 들어오면 면접을 시작한 것으로 보고 기록을 만든다(심사 상태: 진행 중)
+  const starting = !!a && !state.records[id] && !isClosed(state, a)
+  useEffect(() => {
+    if (starting) update(s => {
+      s.records[id] ??= emptyRecord(buildSections(s, s.applicants.find(x => x.id === id)).flatMap(x => x.questions).find(q => !q.script)?.id)
+    })
+  }, [starting, id, update])
   if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
 
   const sections = state.records[id]?.sections ?? buildSections(state, a) // 끝난 면접은 그때 쓴 질문지로 보여준다

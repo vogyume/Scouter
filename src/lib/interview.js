@@ -4,11 +4,12 @@ export const isDecided = s => s === '합격' || s === '불합격'
 // 면접이 끝났는지: 이후 질문지는 보기 전용
 export const isClosed = (state, a) => !!state.records[a.id]?.ended || isDecided(a.status.면접)
 
-// 진행 전 → (면접 종료) 심사 대기 → (내 평가 제출 1건 이상) 심사 중 → 합격/불합격
+// 진행 전 → (면접 화면에 들어옴) 진행 중 → (면접 종료) 심사 대기 → (내 평가 제출 1건 이상) 심사 중 → 합격/불합격
 export function ivStatus(state, a) {
   const s = a.status.면접
   if (isDecided(s)) return s
-  if (!state.records[a.id]?.ended) return '진행 전'
+  if (!state.records[a.id]) return '진행 전'
+  if (!state.records[a.id].ended) return '진행 중'
   return Object.values(state.records[a.id].evals || {}).some(e => e?.submitted) ? '심사 중' : '심사 대기'
 }
 

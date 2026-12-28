@@ -23,7 +23,7 @@ export function interviewAction(a, state) {
   if (isDecided(s)) return { label: '평가 보기', to: `/applicants/${a.id}/interview` }
   if (state.records[a.id]?.evals?.[ME]?.submitted) return { label: '평가 수정', to: `/applicants/${a.id}/interview` }
   if (state.records[a.id]?.ended) return { label: '면접 평가', to: `/applicants/${a.id}/interview` }
-  if (state.questionnaireSaved[a.id]) return { label: '면접 진행', to: `/applicants/${a.id}/interview` }
+  if (state.questionnaireSaved[a.id] || state.records[a.id]) return { label: '면접 진행', to: `/applicants/${a.id}/interview` }
   return { label: '질문지 설계', to: `/applicants/${a.id}/questionnaire` }
 }
 
