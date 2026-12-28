@@ -44,7 +44,7 @@ export default function SNB() {
   const [mailOpen, setMailOpen] = useState(true)
   const { pathname } = useLocation()
   const nav = useNavigate()
-  const { reset, toast } = useStore()
+  const { state, update, reset, toast } = useStore()
   const cls = (active) => `snb-item ${active ? 'active' : ''}`
   const mailActive = pathname.startsWith('/mail')
 
@@ -94,6 +94,7 @@ export default function SNB() {
       <div className="snb-foot">
         <span className="avatar" title="멤버1">F</span>
         <div className="row gap-4">
+          <button className="text-link" onClick={() => update(s => { s.role = s.role === 'Admin' ? 'HM' : 'Admin' })} title="시안 확인용 권한 전환 (Admin · HM)">{state.role}</button>
           <button className="text-link" onClick={reset} title="예시 데이터 초기화">초기화</button>
           <button className="icon-btn" aria-label="테마"><Sun size={16} /></button>
         </div>

@@ -69,7 +69,7 @@ export function useClickOutside(ref, onOut) {
 }
 
 // 입력칸 바로 아래 펼쳐지는 선택 드롭다운
-export function Select({ value, options, onChange, placeholder = '선택하세요', width, size, renderTop, renderBottom }) {
+export function Select({ value, options, onChange, placeholder = '선택하세요', width, size, disabled, label: aria, renderTop, renderBottom }) {
   const [open, setOpen] = useState(false)
   const ref = useRef()
   useClickOutside(ref, () => setOpen(false))
@@ -77,7 +77,7 @@ export function Select({ value, options, onChange, placeholder = '선택하세�
   const label = cur ? (cur.label ?? cur) : null
   return (
     <div className={`select ${size || ''}`} ref={ref} style={{ width }}>
-      <button type="button" className={`select-btn ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}>
+      <button type="button" disabled={disabled} aria-label={aria} className={`select-btn ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}>
         {label ? <span>{label}</span> : <span className="ph">{placeholder}</span>}
         <ChevronDown size={14} color="var(--text-subtle)" />
       </button>
@@ -91,6 +91,25 @@ export function Select({ value, options, onChange, placeholder = '선택하세�
           {renderBottom?.(() => setOpen(false))}
         </div>
       )}
+    </div>
+  )
+}
+
+// 가운데 뜨는 창. Esc · 바깥 클릭 · X로 닫는다
+export function Modal({ title, onClose, width = 420, children, footer, popovers }) {
+  const box = useRef()
+  useEffect(() => {
+    const back = document.activeElement
+    box.current.focus()
+    return () => back?.focus?.()
+  }, [])
+  return (
+    <div className="modal-dim" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className={`modal ${popovers ? 'popovers' : ''}`} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} style={{ width }} onKeyDown={e => { if (e.key === 'Escape') onClose() }}>
+        <div className="row gap-8"><span className="h6 fill">{title}</span><IconButton label="닫기" onClick={onClose}><X size={18} /></IconButton></div>
+        {children}
+        {footer && <div className="row gap-8" style={{ justifyContent: 'flex-end' }}>{footer}</div>}
+      </div>
     </div>
   )
 }
@@ -141,9 +160,9 @@ export function Pager({ page, pages, onChange }) {
 // 상태 점: 취합본 그대로 — 진행 중은 연보라, 합격은 보라, 불합격은 회색
 const DONE = ['합격', '멤버 등록 완료']
 const OUT = ['불합격', '인큐베이팅 탈락']
-export function StatusDot({ status }) {
+export function StatusDot({ status, plain }) {
   const tone = DONE.includes(status) ? 'done' : OUT.includes(status) ? 'out' : ''
-  return <span className="status nowrap"><span className={`dot ${tone}`} />{status}</span>
+  return <span className="status nowrap">{!plain && <span className={`dot ${tone}`} />}{status}</span>
 }
 
 export function AutoTextarea(props) {

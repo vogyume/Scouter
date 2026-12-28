@@ -7,6 +7,7 @@ import Questionnaire from './pages/Questionnaire.jsx'
 import CommonQuestions from './pages/CommonQuestions.jsx'
 import Interview from './pages/Interview.jsx'
 import Schedules from './pages/Schedules.jsx'
+import ScheduleCreate from './pages/ScheduleCreate.jsx'
 import MailList from './pages/MailList.jsx'
 import TemplateList from './pages/TemplateList.jsx'
 import MailCompose from './pages/MailCompose.jsx'
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/applicants/:id/interview" element={<Interview />} />
           <Route path="/interview/common" element={<CommonQuestions />} />
           <Route path="/schedules" element={<Schedules />} />
+          <Route path="/schedules/new" element={<ScheduleCreate />} />
           <Route path="/mail/sent" element={<MailList />} />
           <Route path="/mail/compose" element={<MailCompose mode="send" />} />
           <Route path="/mail/templates" element={<TemplateList />} />
