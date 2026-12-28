@@ -205,7 +205,7 @@ export default function DocEval() {
   const decide = pass => update(s => {
     const ap = s.applicants.find(x => x.id === id)
     ap.status[stage] = pass ? '합격' : '불합격'
-    if (pass) { ap.stage = next; ap.status[next] = next === '면접' ? '면접 진행 전' : '공지 전' }
+    if (pass) { ap.stage = next; ap.status[next] = next === '면접' ? '진행 전' : '공지 전' }
   })
   const undecide = () => update(s => { const ap = s.applicants.find(x => x.id === id); ap.status[stage] = isTask ? '제출 완료' : '심사 중'; ap.stage = stage; delete ap.status[next] })
 

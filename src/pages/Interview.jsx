@@ -70,7 +70,7 @@ export default function Interview() {
   const decide = pass => {
     update(s => { const ap = s.applicants.find(x => x.id === id); ap.status.면접 = pass ? '합격' : '불합격'; if (pass) { ap.stage = '인큐베이팅'; ap.status.인큐베이팅 = '인큐베이팅 중' } })
   }
-  const undecide = () => update(s => { const ap = s.applicants.find(x => x.id === id); ap.status.면접 = '면접 진행 전'; ap.stage = '면접'; delete ap.status.인큐베이팅 })
+  const undecide = () => update(s => { const ap = s.applicants.find(x => x.id === id); ap.status.면접 = '진행 전'; ap.stage = '면접'; delete ap.status.인큐베이팅 })
   const seen = rec.seen || [] // 이미 다녀온 질문. 순서대로 묻지 않을 수 있어 위치가 아니라 실제로 연 질문만 표시
   const tlRef = useRef(null)
   // 질문지 목록 자동 스크롤: 패널 아래 20%는 비워 둔다(목록 끝이 80% 선 위로 올라가지 않음).
@@ -194,7 +194,7 @@ export default function Interview() {
                   </div>
                   <div className="sticky-bottom">
                     {decided
-                      ? <div className="col gap-12"><div className="row b2"><span className="fill r">최종 결과</span><span className="c-violet m">면접 {st}</span></div><Button block onClick={undecide}>결과 수정</Button></div>
+                      ? <div className="col gap-12"><div className="row b2"><span className="fill r">최종 결과</span><span className="c-violet m">{st}</span></div><Button block onClick={undecide}>결과 수정</Button></div>
                       : <div className="col gap-8"><span className="b2 c-subtle">최종 면접 결과를 골라주세요</span><div className="row gap-8"><Button className="fill" onClick={() => decide(true)}>합격</Button><Button className="fill" onClick={() => decide(false)}>불합격</Button></div></div>}
                   </div>
                 </>

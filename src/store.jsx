@@ -44,7 +44,7 @@ function migrate(s, saved) {
       const old = a.interviewAt?.match(/^(\d\d)\/(\d\d) (\d\d:\d\d)$/)
       if (old) { a.interviewAt = `2026-${old[1]}-${old[2]}T${old[3]}`; a.interviewPlace ??= '동방' }
       if (a.status.면접 === '미제출') (s.records[a.id] ??= { cur: null, seen: [], chat: [], comments: {}, evals: {} }).ended = true
-      if (['일정 미배정', '일정 확정', '미제출'].includes(a.status.면접)) a.status.면접 = '면접 진행 전'
+      if (['일정 미배정', '일정 확정', '미제출'].includes(a.status.면접)) a.status.면접 = '진행 전'
     })
     const sample = M.mailTemplates.find(t => t.id === 'tp4')
     if (!s.templates.some(t => t.id === 'tp4')) s.templates.push(structuredClone(sample))
