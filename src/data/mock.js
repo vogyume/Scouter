@@ -145,24 +145,24 @@ export const initialDesign = {
 
 // 면접 질문지 구성
 export const interviewSections = [
-  { key: 'pre', name: '사전 안내 멘트', badge: null, questions: [{ id: 'p1', text: '소개 및 아이스브레이킹', script: true, body: '안녕하세요, 지원자님. 오늘 면접에 참여해 주셔서 감사합니다.\n저희는 오늘 면접을 함께 진행할 면접관입니다. 한 명씩 간단히 소개드리겠습니다.\n\n면접은 공통 질문, 파트 질문, 개인 질문 순서로 진행합니다. 답변을 기록하느라 화면을 볼 수 있으니 양해 부탁드립니다.\n편하게 말씀해 주시고, 생각할 시간이 필요하면 언제든 말씀해 주세요.' }] },
-  { key: 'intro', name: '인트로 필수 질문', badge: '공통', questions: [{ id: 'in1', text: '간단한 지원 동기를 포함한 자기소개 부탁드립니다.', max: 0 }] },
-  { key: 'culture', name: '컬처핏 질문', badge: null, questions: [ // 후보 4개 중 on인 질문만 질문지에 들어간다
+  { key: 'pre', name: '사전 안내 멘트', questions: [{ id: 'p1', text: '소개 및 아이스브레이킹', script: true, body: '안녕하세요, 지원자님. 오늘 면접에 참여해 주셔서 감사합니다.\n저희는 오늘 면접을 함께 진행할 면접관입니다. 한 명씩 간단히 소개드리겠습니다.\n\n면접은 공통 질문, 파트 질문, 개인 질문 순서로 진행합니다. 답변을 기록하느라 화면을 볼 수 있으니 양해 부탁드립니다.\n편하게 말씀해 주시고, 생각할 시간이 필요하면 언제든 말씀해 주세요.' }] },
+  { key: 'intro', name: '인트로 필수 질문', questions: [{ id: 'in1', text: '간단한 지원 동기를 포함한 자기소개 부탁드립니다.', max: 0 }] },
+  { key: 'culture', name: '컬처핏 질문', questions: [ // 후보 4개 중 on인 질문만 질문지에 들어간다
     { id: 'cf1', on: true, text: '동의하기 어렵거나 받아들이기 불편한 피드백을 받은 경험이 있나요?', max: 10, follow: ['- 그 피드백을 어떻게 받아들였나요?'], tags: ['성장가능성'] },
     { id: 'cf2', on: true, text: '주어진 역할은 아니었지만 스스로 필요하다고 판단해서 시도해본 경험이 있나요?', max: 10, follow: ['- 그 과정에서 어떤 어려움이 있었고, 끝까지 해결하기 위해 어떤 노력을 했나요?', '- 굳이 본인이 해야겠다고 생각한 이유는?'], tags: ['오너십', '집중력/몰입도', '성장가능성'] },
     { id: 'cf3', on: false, text: '본인이 생각하는 성장하는 사람의 기준은 무엇인가요? 본인의 성장을 보여주는 사례를 설명해주세요.', max: 0, follow: [], tags: ['성장가능성'] },
     { id: 'cf4', on: false, text: '내가 하는 작업에 대해 잘 모르는 사람에게 진행과정을 설명해 본 경험이 있나요?', max: 0, follow: [], tags: ['커뮤니케이션'] },
   ] },
-  { key: 'part', name: '파트 공통 질문', badge: '디자인', questions: [
+  { key: 'part', name: '파트 공통 질문', questions: [
     { id: 'pc1', text: '최근 인상 깊었던 서비스의 UX 개선 포인트를 하나 말해주세요.', max: 10, follow: ['- 개선 전후로 사용자 경험이 어떻게 달라질까요?', '- 그 개선을 검증하려면 무엇을 보면 될까요?'], tags: ['문제 정의 (우대)', '사용자 중심 사고 (우대)'] },
   ] },
-  { key: 'personal', name: '지원자 개인 질문', badge: '개인', questions: [] },
-  { key: 'outro', name: '아웃트로 필수 질문', badge: '공통', questions: [
+  { key: 'personal', name: '지원자 개인 질문', questions: [] },
+  { key: 'outro', name: '아웃트로 필수 질문', questions: [
     { id: 'o1', text: '합류 후 1년 이상 연속으로 활동할 수 있나요?', max: 0 },
     { id: 'o2', text: '이번 학기 활동 계획이 어떻게 되시나요?', max: 0 },
     { id: 'o3', text: '마지막으로 궁금한 점이나 하고 싶은 말이 있다면?', max: 0 },
   ] },
-  { key: 'end', name: '면접 마무리 멘트', badge: null, questions: [{ id: 'e1', text: '면접 다음 프로세스 안내', script: true, body: '이것으로 면접을 마치겠습니다. 긴 시간 답변해 주셔서 감사합니다.\n\n면접 결과는 합격 여부와 관계없이 메일로 안내드리겠습니다.\n추가로 궁금한 점이 생기면 안내 메일로 편하게 문의해 주세요.' }] },
+  { key: 'end', name: '면접 마무리 멘트', questions: [{ id: 'e1', text: '면접 다음 프로세스 안내', script: true, body: '이것으로 면접을 마치겠습니다. 긴 시간 답변해 주셔서 감사합니다.\n\n면접 결과는 합격 여부와 관계없이 메일로 안내드리겠습니다.\n추가로 궁금한 점이 생기면 안내 메일로 편하게 문의해 주세요.' }] },
 ]
 
 export const initialScoring = { culture: 30, part: 30, personal: 40, pass: 70 }
@@ -185,7 +185,7 @@ export const personalQuestions = {
 // 면접 기록 · 평가
 export const interviewRecords = {
   a2: {
-    ended: true, cur: 'cf2', seen: ['p1', 'in1', 'cf1'],
+    ended: true, cur: 'cf2', seen: ['p1', 'in1', 'cf1'], askers: { p1: 'm1', in1: 'm1', cf1: 'm3', cf2: 'm2', pc1: 'm4', pq3: 'm2', pq4: 'm2', o1: 'm3', o2: 'm3', o3: 'm3', e1: 'm1' },
     comments: { cf2: [
       { id: 'ic0', author: 'm1', time: '면접 중', text: '- 팀 프로젝트에서 일정 관리 담당이 없어서 직접 주간 체크리스트를 만들어 공유함\n- 처음엔 팀원 반응이 미지근했지만, 마감 2주 전부터 다들 참고하기 시작\n- 이유: "누가 안 하면 결국 다 같이 늦어지니까"', replies: [] },
       { id: 'ic1', author: 'm2', time: '12월 9일 18:20', text: '실제로 체크리스트를 만들어 공유한 경험이라 주도성 근거는 충분해 보여요.', replies: [] },
@@ -198,7 +198,7 @@ export const interviewRecords = {
     },
   },
   a3: {
-    ended: false, cur: 'cf2', seen: ['p1', 'in1', 'cf1'], askers: { cf2: 'm2' },
+    ended: false, cur: 'cf2', seen: ['p1', 'in1', 'cf1'], askers: { p1: 'm1', in1: 'm1', cf1: 'm3', cf2: 'm2' },
     comments: { cf2: [
       { id: 'ic0', author: 'm1', time: '면접 중', text: '- 팀 프로젝트에서 일정 관리 담당이 없어서 직접 주간 체크리스트를 만들어 공유함\n- 처음엔 팀원 반응이 미지근했지만, 마감 2주 전부터 다들 참고하기 시작\n- 이유: "누가 안 하면 결국 다 같이 늦어지니까"', replies: [] },
     ] },

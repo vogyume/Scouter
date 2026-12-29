@@ -16,9 +16,7 @@ export function ivStatus(state, a) {
 // 한 지원자에게 쓰는 질문지 전체 (공통 + 개인). 컬처핏은 고른 질문만 담는다
 export const buildSections = (state, a) => state.sections.map(s => s.key === 'personal'
   ? { ...s, questions: (state.personal[a.id] || []).map(q => ({ ...q })) }
-  : s.key === 'culture' ? pickCulture(s)
-  : s.key === 'part' ? { ...s, badge: a.part } : s)
-const pickCulture = s => { const questions = s.questions.filter(q => q.on); return { ...s, badge: `선택 ${questions.length}`, questions } }
+  : s.key === 'culture' ? { ...s, questions: s.questions.filter(q => q.on) } : s)
 
 // 끝난 면접은 그때 쓴 질문지로, 아니면 지금 질문지로 보여준다
 export const sectionsOf = (state, a) => state.records[a.id]?.sections ?? buildSections(state, a)

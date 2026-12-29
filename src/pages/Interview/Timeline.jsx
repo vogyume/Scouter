@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
+import { memberName } from '../../lib/members.js'
 import { Badge } from '../../components/ui.jsx'
 
-// 면접 질문지 목록. seen: 이미 다녀온 질문. 순서대로 묻지 않을 수 있어 위치가 아니라 실제로 연 질문만 표시
-export default function Timeline({ sections, currentId, seen, onPick }) {
+// 면접 질문지 목록. 질문마다 할당된 질문자를 보여준다. askers: { 질문: 멤버 }, seen: 이미 다녀온 질문. 순서대로 묻지 않을 수 있어 위치가 아니라 실제로 연 질문만 표시
+export default function Timeline({ sections, currentId, seen, askers = {}, members, onPick }) {
   const tlRef = useRef(null)
   const count = sections.reduce((n, s) => n + s.questions.length, 0)
   // 질문지 목록 자동 스크롤: 패널 아래 20%는 비워 둔다(목록 끝이 80% 선 위로 올라가지 않음).
@@ -52,9 +53,12 @@ export default function Timeline({ sections, currentId, seen, onPick }) {
     <div className="timeline tl-scroll" ref={tlRef} style={{ padding: '16px 0' }} onScroll={updateFade}>
       {sections.map(s => (
         <div key={s.key} className="tl-group">
-          <div className="tl-sec">{s.name}{s.badge && <Badge color={s.key === 'personal' ? 'violet' : 'grey'}>{s.badge}</Badge>}</div>
+          <div className="tl-sec">{s.name}</div>
           {s.questions.length === 0 && <div className="tl-q c-disabled">질문이 없어요</div>}
-          {s.questions.map(q => <button key={q.id} className={`tl-q ${q.id === currentId ? 'cur' : seen.includes(q.id) ? 'done' : ''}`} onClick={() => onPick(q.id)}>{s.key === 'personal' && q.from ? `${q.from}: ` : ''}{q.text}</button>)}
+          {s.questions.map(q => <button key={q.id} className={`tl-q ${q.id === currentId ? 'cur' : seen.includes(q.id) ? 'done' : ''}`} onClick={() => onPick(q.id)}>
+            <span className="fill">{s.key === 'personal' && q.from ? `${q.from}: ` : ''}{q.text}</span>
+            <Badge color={askers[q.id] ? 'violet' : 'grey'}>{askers[q.id] ? memberName(members, askers[q.id]) : '미할당'}</Badge>
+          </button>)}
         </div>
       ))}
     </div>

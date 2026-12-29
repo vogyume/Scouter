@@ -26,7 +26,9 @@
 .tl-group { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
 .tl-group + .tl-group { margin-top: 12px; }
 .tl-sec { padding: 6px 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.tl-q { padding: 10px 14px; border-radius: var(--r-md); font-size: 14px; color: var(--text-neutral); text-align: left; width: 100%; line-height: 1.45; }
+.tl-q { padding: 10px 14px; border-radius: var(--r-md); font-size: 14px; color: var(--text-neutral); text-align: left; width: 100%; line-height: 1.45; display: flex; align-items: flex-start; gap: 8px; }
+.tl-q .badge { display: block; flex: none; max-width: 88px; height: 20px; padding: 0 8px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; } /* 질문자. 이름이 길면 줄인다 */
+.tl-q.cur .badge { background: var(--bg-light); }
 .tl-q.done { color: var(--text-subtle); }
 .tl-q.cur { background: rgb(91 77 255 / .07); color: var(--violet-500); font-weight: 600; } /* 선택한 질문만 색 처리 */
 .timeline { position: relative; }

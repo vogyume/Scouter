@@ -23,7 +23,7 @@ export default function SourcePanel({ applicantId, sections, record, onPick }) {
           <span className="h7 fill">{rail === '질문지' ? '면접 질문지' : '지원서'}</span>
           {rail === '질문지' && <Button size="sm" variant="transparent" style={{ borderRadius: 'var(--r-sm)', marginRight: -10 }} /* 버튼 상자가 아니라 글자 끝을 여백에 맞춘다 */ onClick={() => nav(`/applicants/${applicantId}/questionnaire`)}>질문지 수정</Button>}
         </div>
-        {rail === '질문지' ? <Timeline sections={sections} currentId={record.cur} seen={record.seen || []} onPick={onPick} /> : (
+        {rail === '질문지' ? <Timeline sections={sections} currentId={record.cur} seen={record.seen || []} askers={record.askers} members={state.members} onPick={onPick} /> : (
           <div className="col gap-24" style={{ padding: 20 }}>
             {getQuestions(state, '서류').map((q, i) => <div key={q.id} className="col gap-8"><span className="b2 sb">{i + 1}. {q.title}</span><span className="b2 c-muted" style={{ whiteSpace: 'pre-line', lineHeight: 1.6 }}>{answers[q.id]}</span></div>)}
           </div>
