@@ -11,13 +11,12 @@
   z-index: 1;
 }
 
-/* 반응형 */
-@media (min-width: 2200px) {
-  .q-comments {
-    width: 320px;
-  }
-}
-@media (max-width: 1900px) {
+/*
+ * 반응형 (기본 스타일은 1920 시안)
+ * ~1679 작은 모니터 · ~1439 노트북(메뉴 접힘) · ~1100 태블릿 · ~767 휴대폰(메뉴가 상단으로)
+ * 1439와 767은 SNB.jsx의 useMedia와 같은 값을 쓴다
+ */
+@media (max-width: 1679px) {
   /* 시안의 열 비율 유지 (220 · 180 / 1552) */
   .list-table col.c-m,
   .list-table col.c-dept {
@@ -26,8 +25,6 @@
   .list-table col.c-a {
     width: 11.6%;
   }
-}
-@media (max-width: 1679px) {
   /* 메모를 문항 옆 대신 아래에 연다 */
   .q-comments {
     display: none !important;
@@ -36,6 +33,9 @@
     display: block !important;
     margin: 16px 0 0 34px;
   }
+  .side-panel {
+    width: 360px;
+  }
   .iv-list {
     width: 300px;
   }
@@ -43,23 +43,18 @@
     width: 320px;
   }
   .iv-side .under-tabs {
-    gap: 0;
+    gap: 10px;
   }
 }
-@media (max-width: 1440px) {
-  .side-panel {
-    width: 360px;
-  }
-}
-@media (max-width: 1279px) {
+@media (max-width: 1439px) {
   .viewport {
     padding: 28px 24px;
   }
-  .table-scroll .t-act {
-    box-shadow: -10px 0 10px -10px rgba(0, 23, 51, 0.18);
-  }
 }
 @media (max-width: 1100px) {
+  .table-scroll .t-act {
+    box-shadow: var(--shadow-edge);
+  }
   .eval-row,
   .iv-row,
   .mail-row,
@@ -86,8 +81,11 @@
     width: auto;
     flex: 1 1 100%;
   }
+  .iv-list {
+    width: clamp(220px, 30%, 300px);
+  }
   .iv-row > .fill {
-    flex: 1 1 calc(100% - 360px);
+    flex: 1 1 50%;
     min-width: 0;
   }
   .iv-side {
@@ -109,8 +107,6 @@
   .design-row > .fill {
     flex: 1 1 100%;
   }
-}
-@media (max-width: 900px) {
   .grid2 {
     grid-template-columns: 1fr;
   }
@@ -124,6 +120,8 @@
   .ptable .pname {
     width: 140px;
   }
+}
+@media (max-width: 767px) {
   .iv-row > *,
   .iv-row > .fill {
     flex: 1 1 100%;
@@ -144,8 +142,6 @@
     mask-image: none;
     padding-bottom: 12px !important;
   } /* 세로로 쌓이면 스크롤 없이 모두 표시 */
-}
-@media (max-width: 767px) {
   .app {
     flex-direction: column;
   }

@@ -25,7 +25,7 @@ function FieldGrid({ fields, values, onChange }) {
       {Object.entries(fields).map(([key, label]) => (
         <label key={key} className="field">
           <span className="label">{label}</span>
-          <textarea className="textarea" value={values[key]} onChange={e => onChange(key, e.target.value)} />
+          <textarea className="textarea lg" value={values[key]} onChange={e => onChange(key, e.target.value)} />
         </label>
       ))}
     </div>

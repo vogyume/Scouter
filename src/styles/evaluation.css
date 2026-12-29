@@ -29,12 +29,12 @@
   bottom: 32px;
   transform: translateX(-50%);
   background: var(--grey-900);
-  color: #fff;
+  color: var(--white);
   padding: 12px 18px;
   border-radius: 8px;
   font-size: 14px;
   z-index: 100;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-lg);
 }
 
 /* 질문 · 답변 */
@@ -190,7 +190,7 @@
   color: var(--text-subtle);
 }
 .tl-q.cur {
-  background: rgb(91 77 255 / 0.07);
+  background: color-mix(in srgb, var(--violet-500) 7%, transparent);
   color: var(--violet-500);
 }
 .tl-q.cur .fill {
@@ -292,10 +292,10 @@
   right: 0;
   width: 120px;
   padding: 4px;
-  background: #fff;
+  background: var(--bg-light);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
 }

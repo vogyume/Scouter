@@ -196,7 +196,6 @@
 }
 .snb-item .chev {
   margin-left: auto;
-  color: var(--text-subtle);
   display: inline-grid;
 }
 .snb-mail {
@@ -240,8 +239,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #0b5394;
-  color: #fff;
+  background: var(--blue-900);
+  color: var(--white);
   display: grid;
   place-items: center;
   font-size: 15px;

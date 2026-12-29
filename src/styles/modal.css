@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(0, 23, 51, 0.32);
+  background: var(--dim);
   display: grid;
   place-items: center;
   padding: 24px;
@@ -12,14 +12,14 @@
   max-width: 100%;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
-  background: #fff;
+  background: var(--bg-light);
   border-radius: 12px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 20px;
   outline: none;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
 }
 .modal.popovers {
   overflow: visible;

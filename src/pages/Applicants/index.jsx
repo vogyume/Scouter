@@ -55,7 +55,7 @@ export default function Applicants() {
       <div className="page-header">
         <PageTitle title="지원자" />
       </div>
-      <div className="col gap-20">
+      <div className="col gap-20 applicant-list">
         <ChipTabs tabs={STAGES} value={stage} onChange={changeStage} />
         <section className="panel table-panel">
           <div className="search-row">
@@ -69,7 +69,7 @@ export default function Applicants() {
               </Button>
             )}
             {isInterview && (
-              <Button size="md" disabled={readOnly} onClick={() => navigate('/interview/common')}>
+              <Button className="c-muted" disabled={readOnly} onClick={() => navigate('/interview/common')}>
                 <ListChecks size={14} />
                 공통 질문 설계
               </Button>

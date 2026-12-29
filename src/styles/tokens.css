@@ -13,6 +13,9 @@
   --grey-op-50: #00173305;
   --grey-op-100: #0220470d;
   --grey-op-200: #001b371a;
+  --grey-op-500: #03183275;
+  --grey-op-600: #00132b94;
+  --grey-op-800: #000c1ecc;
   --violet-50: #f4f3ff;
   --violet-100: #e6e4ff;
   --violet-200: #cbc7ff;
@@ -25,11 +28,20 @@
   --red-500: #f04452;
   --red-600: #e42939;
   --green-50: #f0faf6;
+  --green-500: #03b26c;
   --green-600: #02a262;
   --yellow-50: #fff9e7;
+  --yellow-500: #ffc342;
   --yellow-600: #ffb331;
+  --orange-400: #ffa927;
+  --orange-600: #fb8800;
   --blue-50: #e8f3ff;
+  --blue-500: #3182f6;
   --blue-600: #2272eb;
+  --blue-900: #194aa6;
+  --teal-500: #18a5a5;
+  --purple-400: #b44bd7;
+  --white: #ffffff;
 
   --text-neutral: #333d4b;
   --text-muted: #4e5968;
@@ -37,10 +49,15 @@
   --text-disabled: #8b95a1;
   --bg: #f6f7f9;
   --bg-sidebar: #f3f4f6;
-  --bg-light: #ffffff;
+  --bg-light: var(--white);
   --bg-table: #f9fafb;
   --r-sm: 6px;
   --r-md: 8px; /* 라운딩: 배지·작은 버튼 6, 버튼·입력칸·카드 8, 패널 12 */
+  --shadow-sm: 0 1px 2px var(--grey-op-200); /* 스위치·세그먼트 */
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1); /* 드롭다운·팝오버 */
+  --shadow-lg: 0 8px 24px rgba(15, 18, 26, 0.12); /* 모달·토스트·끄는 카드 */
+  --shadow-edge: -10px 0 10px -10px rgba(0, 23, 51, 0.18); /* 표의 고정 열 */
+  --dim: rgba(0, 23, 51, 0.32);
   --line: var(--grey-200);
   --line-weak: var(--grey-100);
 

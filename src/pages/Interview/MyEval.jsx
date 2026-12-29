@@ -30,7 +30,7 @@ export default function MyEval({ applicantId, questions, question, mine }) {
           <span className="b2 c-subtle">배점이 없는 질문이에요</span>
         )}
       </div>
-      <div className="row b2">
+      <div className="stat-row">
         <span className="fill r">내 점수 합계</span>
         <span className="c-violet m">{sumScores(mine.scores)} / 100점</span>
       </div>

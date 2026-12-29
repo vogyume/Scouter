@@ -13,7 +13,7 @@
   padding: 0 4px;
   border-bottom: 1px solid var(--grey-200);
   white-space: nowrap;
-  background: #fff;
+  background: var(--bg-light);
 }
 .table td {
   height: 52px;
@@ -24,7 +24,7 @@
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
-  background: #fff;
+  background: var(--bg-light);
 }
 .table th:first-child,
 .table td:first-child {
@@ -119,6 +119,26 @@
   gap: 8px;
   height: 40px;
   padding-left: 4px;
+}
+/* 지원자 목록의 탭·검색칸 */
+.applicant-list .chip-tab:not(.sel) {
+  color: var(--grey-op-600);
+}
+.applicant-list .chip-tab.sel {
+  background: var(--grey-op-100);
+}
+.applicant-list .search .input {
+  padding-left: 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.applicant-list .search .input::placeholder {
+  color: var(--grey-op-500);
+}
+.applicant-list .search svg {
+  width: 16px;
+  height: 16px;
 }
 .list-tools {
   height: 40px;

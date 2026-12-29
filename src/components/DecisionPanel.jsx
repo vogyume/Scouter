@@ -18,13 +18,13 @@ export default function DecisionPanel({
     <>
       <div className="col gap-12">
         <h2 className="h7">평가 현황</h2>
-        <div className="row b2">
+        <div className="stat-row">
           <span className="fill r">제출한 평가자</span>
           <span className="c-violet m">
             {results.length} / {evaluatorCount}명
           </span>
         </div>
-        <div className="row b2">
+        <div className="stat-row">
           <span className="fill r">평균 점수</span>
           <span className="c-violet m">
             {average} / {max}점
@@ -41,7 +41,7 @@ export default function DecisionPanel({
       <div className="sticky-bottom">
         {finalResult ? (
           <div className="col gap-12">
-            <div className="row b2">
+            <div className="row b1">
               <span className="fill r">최종 결과</span>
               <span className={`${rejected ? 'c-muted' : 'c-violet'} m`}>{finalResult}</span>
             </div>
@@ -51,7 +51,7 @@ export default function DecisionPanel({
           </div>
         ) : (
           <div className="col gap-8">
-            <span className="b2 c-subtle">최종 {stage} 결과를 골라주세요</span>
+            <span className="b1 c-subtle">최종 {stage} 결과를 골라주세요</span>
             <div className="row gap-8">
               <Button className="fill" onClick={() => onDecide(true)}>
                 합격

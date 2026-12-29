@@ -2,16 +2,16 @@ export const STAGES = ['서류', '과제', '면접', '인큐베이팅']
 export const PARTS = ['디자인', '마케팅', 'HR', 'PM']
 // 면접 일정 달력의 파트 색
 export const PART_COLORS = {
-  회계: '#f5b53d',
-  HR: '#f5a623',
-  마케팅: '#3fa7b5',
-  리걸: '#8b95a1',
-  PM: '#f04452',
-  백엔드: '#5b4dff',
-  안드로이드: '#2fae72',
-  iOS: '#f08c2e',
-  프론트엔드: '#3182f6',
-  디자인: '#b45be0',
+  회계: 'var(--yellow-500)',
+  HR: 'var(--orange-400)',
+  마케팅: 'var(--teal-500)',
+  리걸: 'var(--grey-500)',
+  PM: 'var(--red-500)',
+  백엔드: 'var(--violet-500)',
+  안드로이드: 'var(--green-500)',
+  iOS: 'var(--orange-600)',
+  프론트엔드: 'var(--blue-500)',
+  디자인: 'var(--purple-400)',
 }
 export const INTERVIEW_MINS = 60
 

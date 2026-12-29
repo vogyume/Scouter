@@ -43,7 +43,7 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--text-muted);
-  background: #fff;
+  background: var(--bg-light);
 }
 .score-box.sel {
   border-color: var(--violet-500);
@@ -101,6 +101,13 @@
   flex-direction: column;
   gap: 10px;
   font-size: 13px;
+}
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 2px;
+  font-size: 14px;
 }
 .sticky-bottom {
   margin-top: auto;
