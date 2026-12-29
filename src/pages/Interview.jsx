@@ -162,11 +162,21 @@ export default function Interview() {
         </section>
 
         <section className="panel col fill">
-          <div className="col gap-12" style={{ padding: '28px 32px', borderBottom: '1px solid var(--line)' }}>
-            <span className="cap m c-subtle">{cur.sec.name}</span>
-            <span className="h6">{cur.text}</span>
-            {cur.tags?.length > 0 && <div className="row gap-8"><span className="cap c-subtle">요구조건</span>{cur.tags.map(t => <span key={t} className="tag">{t}</span>)}</div>}
-            {cur.asker && <div className="row gap-8"><span className="cap c-subtle">질문자</span><span className="b2 m">{memberName(state, cur.asker)}</span></div>}
+          <div className="col gap-16" style={{ padding: '28px 32px 24px', borderBottom: '1px solid var(--line)' }}>
+            <div className="col gap-12">
+              <span className="b2 m c-muted">{cur.sec.name}</span>
+              <span className="h6">{cur.text}</span>
+            </div>
+            {(cur.tags?.length > 0 || !ended) && (
+              <div className="col gap-12">
+                {cur.tags?.length > 0 && <div className="row gap-6" style={{ flexWrap: 'wrap' }}><span className="cap m c-muted q-info">요구조건</span>{cur.tags.map(t => <span key={t} className="tag">{t}</span>)}</div>}
+                {/* 질문자는 면접을 진행하면서 지원자마다 정한다 */}
+                {!ended && <div className="row gap-6"><span className="cap m c-muted q-info">질문자</span>
+                  <Select key={cur.id} label="질문자" size="xs" width={120} value={rec.askers?.[cur.id] ?? ''}
+                    options={[{ value: '', label: '미할당' }, ...[ME, ...OTHERS].map(m => ({ value: m, label: memberName(state, m) }))]}
+                    onChange={v => setRec(r => { (r.askers ??= {})[cur.id] = v })} /></div>}
+              </div>
+            )}
           </div>
           <div className="col gap-16 fill" style={{ padding: '24px 32px', overflow: 'auto' }}>
             <span className="h7">메모 <span className="b1 r c-subtle">{memoCount(rec.comments[cur.id])}</span></span>

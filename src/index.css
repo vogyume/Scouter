@@ -124,6 +124,9 @@ a { color: inherit; text-decoration: none; }
 .select { position: relative; }
 .select-btn { height: 32px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; text-align: left; }
 .select-btn .ph { color: var(--text-disabled); }
+.select.xs .select-btn { height: 24px; padding: 0 4px 0 10px; border-radius: var(--r-sm); font-size: 12px; }
+.select.xs .dropdown { padding: 4px; border-radius: 8px; } .select.xs .dropdown .opt { height: 28px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+.q-info { width: 42px; flex: none; } /* 요구조건 · 질문자 이름칸: 값 시작선을 맞춘다 */
 .select.sm .select-btn { height: 28px; padding: 0 6px 0 12px; }
 .dropdown { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--line); border-radius: 6px;
   box-shadow: 0 4px 16px rgba(0,0,0,.08); padding: 8px; display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow: auto; }
@@ -171,10 +174,10 @@ a { color: inherit; text-decoration: none; }
 .table th.l, .table td.l { text-align: left; }
 .table th.c, .table td.c { text-align: center; }
 .table td.t-name { color: var(--text-neutral); font-weight: 500; }
-.table .t-status { padding-left: 12px; } .table td.t-status { padding-right: 24px; }
+.table .t-status { padding-left: 12px; } .table td.t-status, .table td.t-part { padding-right: 24px; }
 .table th.t-act { padding-right: 22px; } .table td.t-act { padding: 0 12px; }
 .table tbody tr.click { cursor: pointer; }
-.table .t-act .btn { border-radius: var(--r-md); }
+.table .t-act .btn { border-radius: var(--r-md); } .table .t-act .btn.subprimary { background: var(--violet-100); } .table .t-act .btn.subprimary:hover { background: var(--violet-200); }
 .table tbody tr.click:hover td { background: var(--bg-table); }
 /* 결과가 정해진 지원자: 흐리게 (버튼은 눌림) */
 .table tbody tr.decided td { background: var(--bg-table); }
@@ -325,6 +328,15 @@ a { color: inherit; text-decoration: none; }
 .side-panel { width: 420px; flex: none; padding: 24px 20px; display: flex; flex-direction: column; }
 .eval-note { border: 0; border-radius: 0; min-height: 132px; padding: 16px 14px; }
 .eval-note.bordered { border: 1px solid var(--line); border-radius: var(--r-md); min-height: 135px; }
+/* 공통 질문 설계: HR 등록 항목(보기 전용) · 컬처핏 후보 고르기 */
+.hr-card { padding: 20px 16px; font-size: 15px; font-weight: 600; } .hr-card.script { padding: 16px; font-size: 14px; font-weight: 400; white-space: pre-line; }
+.pick-card { padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--bg-table); }
+.pick-card.on { background: #fff; border-color: var(--violet-300); }
+.pick-label { font-size: 15px; font-weight: 600; min-height: 32px; cursor: pointer; }
+.pick-label input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--violet-500); cursor: inherit; }
+.pick-label:has(input:disabled) { cursor: default; }
+.pick-card .tag { padding: 0 12px; font-size: 13px; }
+.score-input:disabled { background: var(--grey-100); color: var(--text-disabled); }
 /* 질문 카드 · 상태 (기본 / 마우스 올림 / 끄는 중) */
 .qcard { position: relative; padding: 16px; background: #fff; }
 .qcard-title { font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--text-neutral); border: 0; outline: none; resize: none; padding: 4px 0 0; background: none; field-sizing: content; min-height: 28px; }

@@ -6,7 +6,7 @@ const KEY = 'scouter-draft-v2'
 
 function initial() {
   return freezeClosed(structuredClone({
-    ver: 3,
+    ver: 4,
     role: 'Admin', // 시안 확인용 권한 (Admin · HM)
     hopes: M.hopes,
     applicants: M.applicants,
@@ -49,6 +49,21 @@ function migrate(s, saved) {
     const sample = M.mailTemplates.find(t => t.id === 'tp4')
     if (!s.templates.some(t => t.id === 'tp4')) s.templates.push(structuredClone(sample))
     s.ver = 3
+  }
+  if ((saved.ver ?? 0) < 4) { // 질문자는 면접 기록으로 옮기고, HR 등록 항목과 컬처핏 후보를 새로 채운 버전
+    s.applicants.forEach(a => {
+      const r = s.records[a.id]
+      if (!r || r.ended) return
+      const old = s.sections.flatMap(x => x.key === 'personal' ? s.personal[a.id] || [] : x.questions).filter(q => q.asker)
+      r.askers ??= Object.fromEntries(old.map(q => [q.id, q.asker]))
+    })
+    s.sections = s.sections.map(x => {
+      const next = structuredClone(M.interviewSections.find(m => m.key === x.key))
+      if (['part', 'personal'].includes(x.key)) return x
+      if (x.key === 'culture') next.questions.forEach(q => { const o = x.questions.find(p => p.id === q.id); if (o) q.max = Number(o.max) || 0 })
+      return next
+    })
+    s.ver = 4
   }
   return freezeClosed(s)
 }

@@ -74,7 +74,7 @@ export function Select({ value, options, onChange, placeholder = '선택하세�
   const ref = useRef()
   useClickOutside(ref, () => setOpen(false))
   const cur = options.find(o => (o.value ?? o) === value)
-  const label = cur ? (cur.label ?? cur) : null
+  const label = cur && value !== '' ? (cur.label ?? cur) : null // 값이 빈 항목(미할당)은 안내 문구로 보여준다
   return (
     <div className={`select ${size || ''}`} ref={ref} style={{ width }}>
       <button type="button" disabled={disabled} aria-label={aria} className={`select-btn ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}>

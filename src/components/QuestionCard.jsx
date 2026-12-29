@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { GripVertical, X } from 'lucide-react'
-import { ScoreInput, Select } from './ui.jsx'
+import { ScoreInput } from './ui.jsx'
 
-// 개인 질문 · 공통 질문 카드 (질문 / 배점 / 요구조건 / 질문자)
+// 개인 질문 · 공통 질문 카드 (질문 / 배점 / 요구조건). 질문자는 면접 진행 화면에서 정한다
 // 상태: 기본 · 마우스 올림(드래그 핸들 + 삭제 버튼) · 끄는 중(그림자 + 놓을 위치 선) — Figma '질문 카드 · 상태'
-export default function QuestionCard({ q, members, onChange, onRemove, over, handle, dragging, readOnly }) {
+export default function QuestionCard({ q, onChange, onRemove, over, handle, dragging, readOnly }) {
   const [adding, setAdding] = useState(false)
   const [tag, setTag] = useState('')
   const ch = fn => { const n = structuredClone(q); fn(n); onChange(n) }
@@ -28,10 +28,6 @@ export default function QuestionCard({ q, members, onChange, onRemove, over, han
                   onBlur={() => setAdding(false)} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && tag.trim()) { ch(n => { (n.tags ??= []).push(tag.trim()) }); setTag(''); setAdding(false) } }} />
               : <button className="qcard-add" onClick={() => setAdding(true)}>+ 요구조건</button>}
           </div>
-        </div>
-        <div className="field">
-          <span className="label">질문자</span>
-          <Select disabled={readOnly} value={q.asker} placeholder="질문자를 선택하세요" options={members.map(m => ({ value: m.id, label: m.name }))} onChange={v => ch(n => { n.asker = v })} />
         </div>
       </div>
     </div>

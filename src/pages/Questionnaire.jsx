@@ -32,7 +32,7 @@ export default function Questionnaire() {
   const addReply = (qid, cid, text) => update(s => { s.docComments[cKey][qid].find(c => c.id === cid).replies.push({ id: 'r' + Date.now(), author: ME, time: '방금', text }) })
   const onEditMemo = (qid, cid, rid, text) => update(s => { editMemo(s.docComments[cKey][qid], cid, rid, text) })
   const onDeleteMemo = (qid, cid, rid) => update(s => { removeMemo(s.docComments[cKey][qid], cid, rid) })
-  const add = () => { if (!draft.trim()) return; setList(l => l.push({ id: 'pq' + Date.now(), text: draft.trim(), max: 0, follow: [], tags: [], asker: null })); setDraft('') }
+  const add = () => { if (!draft.trim()) return; setList(l => l.push({ id: 'pq' + Date.now(), text: draft.trim(), max: 0, follow: [], tags: [] })); setDraft('') }
 
   return (
     <div className="page">
@@ -60,7 +60,7 @@ export default function Questionnaire() {
             <span className="b2 c-subtle">면접이 끝나 질문지는 볼 수만 있어요.</span>
             {sections.filter(s => s.questions.length && !s.questions[0].script).map(s => (
               <div key={s.key} className="col gap-12"><span className="b2 sb c-muted">{s.name}</span>
-                {s.questions.map(q => <QuestionCard key={q.id} q={q} members={state.members} readOnly />)}</div>
+                {s.questions.map(q => <QuestionCard key={q.id} q={q} readOnly />)}</div>
             ))}
             <div className="sticky-bottom"><Button block onClick={() => nav(`/applicants/${id}/interview`)}>면접 평가로 이동</Button></div>
           </section>
@@ -70,7 +70,7 @@ export default function Questionnaire() {
             <SortableList items={list}
               onMove={(a, b) => setList(l => { const [x] = l.splice(a, 1); l.splice(b, 0, x) })}
               render={(q, i, d) => (
-                <QuestionCard q={q} members={state.members} over={over} handle={d.handle} dragging={d.dragging}
+                <QuestionCard q={q} over={over} handle={d.handle} dragging={d.dragging}
                   onChange={n => setList(l => { l[i] = n })} onRemove={() => setList(l => { l.splice(i, 1) })} />
               )} />
             <input className="input" value={draft} placeholder="질문을 입력하고 Enter로 추가" onChange={e => setDraft(e.target.value)}

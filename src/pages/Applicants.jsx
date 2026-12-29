@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ListChecks } from 'lucide-react'
 import { useStore } from '../store.jsx'
-import { CURRENT_SEMESTER, ME, SEMESTERS, STAGES, STATUS_OPTS, docQuestions, pastApplicants } from '../data/mock.js'
+import { CURRENT_SEMESTER, ME, PARTS, SEMESTERS, STAGES, STATUS_OPTS, docQuestions, pastApplicants } from '../data/mock.js'
 import { shortAt } from '../lib/date.js'
 import { isClosed, isDecided, ivStatus } from '../lib/interview.js'
-import { Button, ChipTabs, HeaderFilter, Pager, ScoreInput, SearchField, Select, StatusDot } from '../components/ui.jsx'
+import { Button, ChipTabs, HeaderFilter, Pager, ScoreInput, SearchField, StatusDot } from '../components/ui.jsx'
 
 const PER = 10
 // 과제는 제출이 끝난 뒤에만 평가할 수 있다
@@ -16,6 +16,9 @@ const evalLabel = (a, stage, state) => {
   if (isDecided(a.status[stage])) return '평가 보기'
   return state.docEvals[stage === '과제' ? `${a.id}_과제` : a.id]?.[ME]?.submitted ? '평가 수정' : '평가하기'
 }
+
+// 행 버튼 색: [평가 수정]만 회색, 나머지는 보라. 결과가 정해진 행은 .decided 스타일로 흐려진다
+const actVariant = (label, decided) => decided || label === '평가 수정' ? 'secondary' : 'subprimary'
 
 // 면접 행 버튼: 질문지 저장 전 → 질문지 설계, 저장 후 → 면접 진행, 면접 종료 후 → 면접 평가, 내 평가 제출 후 → 평가 수정, 결과 확정 → 평가 보기
 export function interviewAction(a, state) {
@@ -60,6 +63,7 @@ export default function Applicants() {
   const tab = STAGES.includes(sp.get('tab')) ? sp.get('tab') : '서류'
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')
+  const [part, setPart] = useState('')
   const [page, setPage] = useState(1)
   const [setting, setSetting] = useState(false)
 
@@ -72,14 +76,14 @@ export default function Applicants() {
   const rows = useMemo(() => (readOnly ? pastApplicants[sem] : state.applicants)
     .filter(a => a.status[tab])
     .filter(a => !q || a.name.includes(q))
+    .filter(a => tab === '면접' || !part || a.part === part)
     .filter(a => !status || (tab === '면접' ? ivStatus(state, a) : a.status[tab]) === status)
     .sort((x, y) => isDecided(x.status[tab]) - isDecided(y.status[tab])), [ // 결과가 정해진 지원자는 맨 아래로
-    state, readOnly, sem, tab, q, status])
+    state, readOnly, sem, tab, q, status, part])
   const pages = Math.max(1, Math.ceil(rows.length / PER))
   const view = rows.slice((page - 1) * PER, page * PER)
 
-  const setTab = t => { setSp(readOnly ? { tab: t, sem } : { tab: t }); setStatus(''); setPage(1); setSetting(false) }
-  const setSem = v => { setSp(v === CURRENT_SEMESTER ? { tab } : { tab, sem: v }); setStatus(''); setPage(1); setSetting(false) }
+  const setTab = t => { setSp(readOnly ? { tab: t, sem } : { tab: t }); setStatus(''); setPart(''); setPage(1); setSetting(false) }
   const open = a => {
     if (readOnly) return
     if (tab === '과제' && !TASK_READY.includes(a.status.과제)) return
@@ -95,7 +99,6 @@ export default function Applicants() {
         <section className="panel table-panel">
           <div className="search-row">
             <SearchField value={q} onChange={v => { setQ(v); setPage(1) }} />
-            <Select label="학기" width={88} value={sem} options={SEMESTERS} disabled={!isAdmin} onChange={setSem} />
             {readOnly && <span className="b2 c-subtle nowrap">지난 학기는 조회만 할 수 있어요</span>}
             <span className="spacer" />
             {tab === '서류' && <Button size="md" disabled={readOnly} onClick={() => setSetting(o => !o)}><ListChecks size={14} />문항 설정</Button>}
@@ -110,7 +113,8 @@ export default function Applicants() {
               <thead>
                 <tr>
                   <th className="l">지원자 목록 · {rows.length}명</th>
-                  <th>학번</th><th>학과</th>
+                  {tab === '면접' ? <th>학번</th> : <th className="t-part"><HeaderFilter label="지원 파트" options={PARTS} value={part} onChange={v => { setPart(v); setPage(1) }} /></th>}
+                  <th>학과</th>
                   {tab === '면접' ? <th className="t-when">면접 일정</th> : <th>현재 학기</th>}
                   <th className="t-status"><HeaderFilter label="심사 상태" options={STATUS_OPTS[tab]} value={status} onChange={v => { setStatus(v); setPage(1) }} /></th>
                   <th className="t-act">{tab === '인큐베이팅' ? '' : '평가'}</th>
@@ -121,17 +125,18 @@ export default function Applicants() {
                   const act = tab === '면접' ? interviewAction(a, state) : null
                   const taskLocked = tab === '과제' && !TASK_READY.includes(a.status.과제)
                   const decided = isDecided(a.status[tab])
+                  const label = act?.label ?? evalLabel(a, tab, state)
                   return (
                     <tr key={a.id} className={`${tab !== '인큐베이팅' && !taskLocked && !readOnly ? 'click' : ''} ${decided ? 'decided' : ''}`} onClick={() => open(a)}>
                       <td className="l t-name">{a.name}</td>
-                      <td>{a.studentId}</td><td>{a.dept}</td>
+                      {tab === '면접' ? <td>{a.studentId}</td> : <td className="t-part">{a.part}</td>}<td>{a.dept}</td>
                       {tab === '면접' ? (a.interviewAt || readOnly || isClosed(state, a) ? <td className="t-when">{a.interviewAt ? shortAt(a.interviewAt) : '—'}</td>
                         : <td className="t-when btn-cell" onClick={e => e.stopPropagation()}><Button size="sm" onClick={() => nav(`/schedules/new?applicant=${a.id}&from=applicants`)}>일정 확정</Button></td>)
                         : <td>{a.semester}</td>}
                       <td className="t-status"><StatusDot status={statusOf(a, tab)} plain={decided} /></td>
                       <td className="t-act" onClick={e => e.stopPropagation()}>
-                        {(tab === '서류' || tab === '과제') && <Button size="sm" disabled={taskLocked || readOnly} onClick={() => open(a)}>{evalLabel(a, tab, state)}</Button>}
-                        {act && <Button size="sm" disabled={readOnly} onClick={() => nav(act.to)}>{act.label}</Button>}
+                        {(tab === '서류' || tab === '과제') && <Button size="sm" variant={actVariant(label, decided)} disabled={taskLocked || readOnly} onClick={() => open(a)}>{label}</Button>}
+                        {act && <Button size="sm" variant={actVariant(label, decided)} disabled={readOnly} onClick={() => nav(act.to)}>{label}</Button>}
                       </td>
                     </tr>
                   )

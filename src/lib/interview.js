@@ -13,10 +13,15 @@ export function ivStatus(state, a) {
   return Object.values(state.records[a.id].evals || {}).some(e => e?.submitted) ? '심사 중' : '심사 대기'
 }
 
-// 한 지원자에게 쓰는 질문지 전체 (공통 + 개인)
+// 컬처핏은 후보 중 이만큼 이상 골라야 한다
+export const MIN_CULTURE = 2
+
+// 한 지원자에게 쓰는 질문지 전체 (공통 + 개인). 컬처핏은 고른 질문만 담는다
 export const buildSections = (state, a) => state.sections.map(s => s.key === 'personal'
   ? { ...s, questions: (state.personal[a.id] || []).map(q => ({ ...q })) }
+  : s.key === 'culture' ? pickCulture(s)
   : s.key === 'part' ? { ...s, badge: a.part } : s)
+const pickCulture = s => { const questions = s.questions.filter(q => q.on); return { ...s, badge: `선택 ${questions.length}`, questions } }
 
 // 끝난 면접에는 그때 쓴 질문지를 남겨, 공통 질문을 나중에 고쳐도 지난 기록이 바뀌지 않게 한다
 export function freezeClosed(s) {
