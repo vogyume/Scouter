@@ -1,0 +1,71 @@
+/* 정보 줄 */
+.info-bar { display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+.info-bar span.k { color: var(--text-subtle); margin-right: 8px; }
+.info-bar span.v { font-weight: 500; color: var(--text-neutral); }
+.info-bar i { width: 1px; height: 12px; background: var(--grey-200); }
+
+/* 토스트 */
+.toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); background: var(--grey-900); color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 14px; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+
+/* 질문 · 답변 */
+.qa { display: flex; gap: 10px; }
+.qa-num { width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--violet-50); color: var(--violet-600); font-size: 12px; font-weight: 600; display: grid; place-items: center; flex: none; }
+.qa-block { padding: 10px; margin: -10px; border-radius: var(--r-md); border: 1px solid transparent; cursor: pointer; }
+.qa-block:hover { background: var(--bg-table); }
+.qa-block.sel { background: var(--violet-50); border-color: var(--violet-400); }
+.q-comments-inline { display: none; }
+.answer { font-size: 15px; color: var(--text-neutral); line-height: 1.47; display: flex; flex-direction: column; gap: 8px; word-break: keep-all; overflow-wrap: anywhere; }
+.answer p { margin: 0; }
+.answer { max-width: 680px; } /* 넓은 화면에서도 읽기 좋은 줄 길이 유지 */
+.qa-cm { display: flex; gap: 32px; }
+.qa-cm > .col.fill { max-width: 760px; } /* 선택 박스가 글보다 넓게 늘어나지 않게, 메모 칸은 바로 옆에 */
+.page:has(.design-row) { max-width: 1600px; } /* 평가 설계는 입력 폼이라 기존 폭 유지 */
+
+/* 타임라인 (면접 질문지) */
+.timeline { display: flex; flex-direction: column; }
+.tl-group { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.tl-group + .tl-group { margin-top: 12px; }
+.tl-sec { padding: 6px 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.tl-q { padding: 10px 14px; border-radius: var(--r-md); font-size: 14px; color: var(--text-neutral); text-align: left; width: 100%; line-height: 1.45; }
+.tl-q.done { color: var(--text-subtle); }
+.tl-q.cur { background: rgb(91 77 255 / .07); color: var(--violet-500); font-weight: 600; } /* 선택한 질문만 색 처리 */
+.timeline { position: relative; }
+.timeline.tl-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none; } /* 패널 높이 안에서만 보이고 현재 질문을 따라 저절로 움직임 */
+.timeline.tl-scroll::-webkit-scrollbar { display: none; }
+.timeline.fade-top { mask-image: linear-gradient(to bottom, transparent, #000 32px); }
+.timeline.fade-bottom { mask-image: linear-gradient(to top, transparent, #000 32px); }
+.timeline.fade-top.fade-bottom { mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+.iv-rail { border-radius: var(--r-md); padding: 8px 4px; } /* Figma 세로 탭: r8, 여백 8/4 */
+.tl-q:hover:not(.cur) { background: var(--bg-table); }
+
+.comment { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; }
+.comment.reply { border: 0; border-left: 2px solid var(--line); border-radius: 0; padding: 0 0 0 10px; }
+.comment .who { font-size: 13px; font-weight: 700; } .comment .when { font-size: 12px; color: var(--text-subtle); font-weight: 400; margin-left: 6px; }
+.comment .text { font-size: 13px; color: var(--text-muted); }
+.comment .text { white-space: pre-line; overflow-wrap: anywhere; }
+.memo-plain .comment { border: 0; border-radius: 0; padding: 0; }
+.memo-plain .comment.reply { border-left: 2px solid var(--line); padding-left: 12px; }
+.memo-input { height: auto; min-height: 32px; max-height: 200px; padding: 6px 10px; line-height: 18px; field-sizing: content; display: block; } /* Enter 추가 · Shift+Enter 줄바꿈 */
+.memo-head { display: flex; align-items: center; min-height: 20px; }
+.memo-more { position: relative; flex: none; margin: -4px -6px -4px 4px; }
+.memo-more .icon-btn { color: var(--text-subtle); }
+.more-menu { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; width: 120px; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 3px 10px rgba(0, 0, 0, .1); display: flex; flex-direction: column; }
+.more-menu button { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-neutral); text-align: left; }
+.more-menu button:hover, .more-menu button:focus-visible { background: var(--grey-op-100); }
+
+/* 면접관 채팅 */
+.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.chat .memo-input { flex: none; }
+.chat-list { flex: 1 1 0; min-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { display: flex; flex-direction: column; gap: 4px; }
+.chat-who { font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+.chat-msg.mine .chat-who { align-self: flex-end; }
+.chat-bubble { padding: 8px 12px; border-radius: var(--r-md); background: var(--grey-100); font-size: 13px; color: var(--text-neutral); white-space: pre-line; overflow-wrap: anywhere; }
+.chat-msg.mine .chat-bubble { background: var(--violet-50); }
+.memo-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; color: var(--text-subtle); }
+.memo-btn:not(.has) { opacity: 0; }
+.qa-block:hover .memo-btn, .qa-block.sel .memo-btn, .memo-btn:focus-visible { opacity: 1; }
+.memo-btn:hover { background: var(--grey-op-100); }
+.qa-block.sel .memo-btn { color: var(--violet-600); }
+@media (hover: none) { .memo-btn:not(.has) { opacity: 1; } }
+.comment .reply-btn { font-size: 12px; color: var(--text-subtle); align-self: flex-start; }

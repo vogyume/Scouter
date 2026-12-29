@@ -1,0 +1,46 @@
+/* 표 (취합본 Table: 머리글 44 · 행 52) */
+.table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.table th { height: 44px; font-weight: 500; color: var(--text-subtle); text-align: right; padding: 0 4px; border-bottom: 1px solid var(--grey-200); white-space: nowrap; background: #fff; }
+.table td { height: 52px; padding: 0 4px; text-align: right; border-bottom: 1px solid var(--grey-100); white-space: nowrap; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; background: #fff; }
+.table th:first-child, .table td:first-child { text-align: left; padding-left: 12px; }
+.table th.l, .table td.l { text-align: left; }
+.table th.c, .table td.c { text-align: center; }
+.table td.t-name { color: var(--text-neutral); font-weight: 500; }
+.table .t-status { padding-left: 12px; } .table td.t-status, .table td.t-part { padding-right: 24px; }
+.table th.t-act { padding-right: 22px; } .table td.t-act { padding: 0 12px; }
+.table tbody tr.click { cursor: pointer; }
+.table .t-act .btn { border-radius: var(--r-md); } .table .t-act .btn.subprimary { background: var(--violet-100); } .table .t-act .btn.subprimary:hover { background: var(--violet-200); }
+.table tbody tr.click:hover td { background: var(--bg-table); }
+/* 결과가 정해진 지원자: 흐리게 (버튼은 눌림) */
+.table tbody tr.decided td { background: var(--bg-table); }
+.table tbody tr.decided.click:hover td { background: var(--grey-100); }
+.table tr.decided td.t-name { color: var(--text-muted); }
+.table tr.decided .t-act .btn { color: var(--text-disabled); background: var(--grey-100); }
+.table tr.decided.click:hover .t-act .btn { background: var(--grey-200); } /* 행 배경과 같아져 묻히지 않게 */
+.list-table col.c-m { width: 220px; } .list-table col.c-a { width: 180px; } /* 남는 폭은 이름 칸이 채움 */
+.table-panel { padding: 24px 20px; display: flex; flex-direction: column; gap: 24px; }
+.search-row { display: flex; align-items: center; gap: 8px; height: 40px; padding-left: 4px; }
+.table-scroll { padding: 6px 4px; overflow-x: auto; }
+.table-scroll .table thead tr { box-shadow: none; }
+.th-filter { display: inline-flex; align-items: center; color: var(--text-subtle); position: relative; }
+.th-filter-btn { display: inline-flex; align-items: center; height: 24px; padding: 2px 0 2px 6px; border-radius: 4px; font-weight: 500; }
+.th-filter-btn:hover { background: var(--grey-op-100); }
+.th-filter .dropdown { left: auto; right: 0; min-width: 140px; text-align: left; font-weight: 400; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 4px; height: 56px; }
+.pager button { min-width: 32px; height: 32px; border-radius: 999px; font-size: 14px; color: var(--text-muted); display: inline-grid; place-items: center; }
+.pager button:hover:not(:disabled):not(.sel) { background: var(--grey-op-100); }
+.pager button.sel { background: var(--grey-op-200); color: var(--text-neutral); font-weight: 600; }
+.pager button:disabled { opacity: .3; }
+
+/* 목록 패널 (왼쪽) */
+.list-panel { width: 168px; flex: none; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.list-panel.w200 { width: 200px; }
+.list-title { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.list-panel { align-self: flex-start; }
+.list-divider { height: 1px; background: var(--line-weak); }
+.list-items { display: flex; flex-direction: column; gap: 2px; }
+.list-item { height: 36px; padding: 8px 10px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--text-muted); text-align: left; width: 100%; }
+.list-item:hover { background: var(--grey-op-100); }
+.list-item.sel { background: var(--violet-50); color: var(--violet-600); font-weight: 600; }
+.list-item small { font-size: 12px; font-weight: 500; color: var(--text-subtle); }
+.list-item.sel small { color: var(--violet-600); }

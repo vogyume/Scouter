@@ -1,0 +1,13 @@
+/* 메일 편집기 */
+.editor-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); min-height: 52px; }
+.editor-row > .label { min-width: 56px; flex: none; color: var(--text-muted); white-space: nowrap; }
+.editor-body { flex: 1; outline: none; font-size: 14px; line-height: 1.9; white-space: pre-wrap; padding: 12px 0; min-height: 300px; }
+.var-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 6px; border-radius: 4px; background: var(--violet-50); color: var(--violet-600); font-size: 13px; font-weight: 500; margin: 0 2px; user-select: all; }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--text-muted); padding-top: 12px; }
+.toolbar > * { white-space: nowrap; }
+.toolbar b, .toolbar i, .toolbar u, .toolbar s { cursor: pointer; }
+.chip-input { min-height: 36px; border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: #fff; position: relative; }
+.chip-input input { border: 0; outline: none; flex: 1; min-width: 80px; font-size: 13px; height: 26px; }
+.text-link { font-size: 13px; color: var(--text-subtle); display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; height: 26px; border-radius: 4px; }
+.text-link:hover { background: var(--grey-op-100); }
+.vsep { width: 1px; height: 14px; background: var(--line); }

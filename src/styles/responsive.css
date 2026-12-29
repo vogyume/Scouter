@@ -1,0 +1,80 @@
+/* 표 마지막 [평가] 열은 가로 스크롤 시 오른쪽 고정 */
+.list-table { min-width: 1000px; }
+.list-table col.c-dept { width: 220px; } /* 학과는 이름이 길어 폭 고정 */
+.table-scroll .t-act { position: sticky; right: 0; z-index: 1; }
+
+/* ───────── 반응형 ───────── */
+@media (min-width: 2200px) {
+  .q-comments { width: 320px; } /* 남는 폭을 메모 칸이 조금 가져감 */
+}
+@media (max-width: 1900px) {
+  /* 좁은 화면: Figma 비율(220 · 180 / 표 1552)을 그대로 유지하며 줄인다 */
+  .list-table col.c-m, .list-table col.c-dept { width: 14.175%; } .list-table col.c-a { width: 11.6%; }
+}
+@media (max-width: 1679px) {
+  /* 좁은 화면: 옆 메모 칸 대신 선택한 문항 바로 아래에 메모을 연다 */
+  .q-comments { display: none !important; }
+  .q-comments-inline { display: block !important; margin: 16px 0 0 34px; cursor: default; }
+  /* 면접: 양옆을 줄여 가운데(질문·메모)를 절반쯤 확보한다 */
+  .iv-list { width: 300px !important; }
+  .iv-side { width: 320px !important; }
+  .iv-side .under-tabs { gap: 0; } /* 탭 간격 20 → 12 */
+}
+@media (max-width: 1440px) {
+  .side-panel { width: 360px; }
+}
+@media (max-width: 1279px) {
+  .viewport { padding: 28px 24px; }
+  .table-scroll .t-act { box-shadow: -10px 0 10px -10px rgba(0, 23, 51, .18); }
+}
+@media (max-width: 1100px) {
+  .eval-row, .iv-row, .mail-row, .design-row { flex-wrap: wrap; }
+  .eval-row > .list-panel { width: 100%; }
+  .eval-row > .list-panel .list-items { flex-direction: row; overflow-x: auto; }
+  .eval-row > .list-panel .list-item { width: auto; flex: none; gap: 12px; }
+  .eval-row > .fill { flex: 1 1 100%; }
+  .eval-row > .side-panel, .mail-row > .side-panel { width: auto; flex: 1 1 100%; }
+  .iv-list { flex: 1 1 280px; }
+  .iv-row > .fill { flex: 1 1 calc(100% - 360px); min-width: 0; }
+  .iv-side { width: auto !important; flex: 1 1 100% !important; }
+  .design-row > .toc { position: static; width: 100%; }
+  .design-row > .toc .list-items { flex-direction: row; overflow-x: auto; }
+  .design-row > .toc .list-item { width: auto; flex: none; }
+  .design-row > .fill { flex: 1 1 100%; }
+}
+@media (max-width: 900px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .item-fields { flex-wrap: wrap; }
+  .item-fields > .field { width: 100% !important; flex: 1 1 100%; }
+  .ptable .pname { width: 140px; }
+  .iv-row > * { flex: 1 1 100% !important; width: auto !important; }
+  .iv-rail { flex-direction: row !important; align-self: stretch !important; }
+  .iv-rail button { writing-mode: horizontal-tb !important; padding: 8px 12px !important; letter-spacing: 0 !important; }
+  .timeline.tl-scroll { flex: none; overflow: visible; mask-image: none; padding-bottom: 12px !important; } /* 세로로 쌓이면 목록 전체를 펼침 */
+}
+@media (max-width: 767px) {
+  .app { flex-direction: column; }
+  .snb.closed { width: 100%; height: 56px; flex-direction: row; align-items: center; padding: 0 12px; gap: 8px; border-right: 0; border-bottom: 1px solid var(--line); z-index: 30; overflow-x: auto; overflow-y: visible; }
+  .snb.closed .snb-brand { flex: none; }
+  .snb.closed .snb-nav { flex-direction: row; gap: 4px; }
+  .snb.closed .snb-item { width: 40px; }
+  .snb.closed .snb-divider { width: 1px; height: 20px; }
+  .snb.closed .snb-foot { margin: 0 0 0 auto; }
+  .viewport { padding: 20px 16px 32px; }
+  .page { gap: 16px; }
+  .page-header { flex-wrap: wrap; padding-right: 0; row-gap: 8px; }
+  .page-header .spacer { flex-basis: 0; }
+  .info-bar { justify-content: flex-start; width: 100%; }
+  .h4 { font-size: 20px; }
+  .table-panel, .panel.pad-32, .main-panel, .answer-panel { padding: 20px 16px; }
+  .side-panel { padding: 20px 16px; }
+  .search-row { height: auto; flex-wrap: wrap; padding-left: 0; }
+  .search { width: 100%; flex: 1 1 200px; }
+  .editor-row { flex-wrap: wrap; gap: 8px; }
+  .editor-row > .fill { flex: 1 1 100%; }
+  .ptable .prow { flex-wrap: wrap; gap: 8px 16px; }
+  .ptable .pname { width: 100%; }
+  .score-boxes { flex-wrap: wrap; }
+  .score-box { white-space: nowrap; }
+}
+.body-row.stretch.mail-row { min-height: calc(100vh - 136px); }

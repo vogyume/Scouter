@@ -1,0 +1,20 @@
+/* 평가 설계 */
+.toc { position: sticky; top: 36px; }
+.design-sec { scroll-margin-top: 24px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.q-box { background: var(--bg-table); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.score-boxes { display: flex; gap: 6px; }
+.score-box { min-width: 36px; height: 28px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line); display: inline-grid; place-items: center; font-size: 13px; font-weight: 500; color: var(--text-muted); background: #fff; }
+.score-box.sel { border-color: var(--violet-500); color: var(--violet-600); background: var(--violet-50); }
+.ptable { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.ptable .prow { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.ptable .prow:last-child { border-bottom: 0; }
+.ptable .pname { width: 240px; flex: none; font-size: 13px; font-weight: 500; }
+
+.empty { padding: 48px 0; text-align: center; color: var(--text-subtle); font-size: 14px; }
+.accordion-item { border-bottom: 1px solid var(--line); }
+.accordion-item:last-child { border-bottom: 0; }
+.acc-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; width: 100%; font-size: 13px; }
+.acc-body { margin: 0 16px 12px; background: var(--bg-table); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.sticky-bottom { margin-top: auto; }
+.over { color: var(--red-500) !important; }
