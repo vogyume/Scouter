@@ -1,11 +1,56 @@
-/* 가운데 뜨는 창 */
-.modal-dim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 23, 51, .32); display: grid; place-items: center; padding: 24px; }
-.modal { max-width: 100%; max-height: calc(100vh - 48px); overflow-y: auto; background: #fff; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px; outline: none; box-shadow: 0 12px 40px rgba(0, 0, 0, .16); }
-.modal.popovers { overflow: visible; } /* 안에서 펼치는 선택창이 잘리지 않게 */
-.modal-item { display: flex; flex-direction: column; gap: 4px; padding: 12px; margin: 0 -12px; border-radius: 8px; text-align: left; font-size: 14px; }
-.modal-item:hover, .modal-item:focus-visible { background: var(--grey-op-100); }
-.select-btn:disabled { background: var(--grey-100); color: var(--text-disabled); cursor: default; }
+/* 모달 */
+.modal-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 23, 51, 0.32);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.modal {
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  outline: none;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+}
+.modal.popovers {
+  overflow: visible;
+} /* 드롭다운이 잘리지 않게 */
+.modal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  margin: 0 -12px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.modal-item:hover,
+.modal-item:focus-visible {
+  background: var(--grey-op-100);
+}
+.select-btn:disabled {
+  background: var(--grey-100);
+  color: var(--text-disabled);
+  cursor: default;
+}
 
-/* 면접 일시 칸: '일정 확정' 버튼은 글자 끝을 날짜 끝에 맞춘다 */
-.table .t-when { padding-right: 14px; } .table td.t-when.btn-cell { padding-right: 4px; }
-.table .t-when .btn { border-radius: var(--r-md); }
+/* 버튼 글자 끝을 날짜 끝에 맞춤 */
+.table .t-when {
+  padding-right: 14px;
+}
+.table td.t-when.btn-cell {
+  padding-right: 4px;
+}
+.table .t-when .btn {
+  border-radius: var(--r-md);
+}

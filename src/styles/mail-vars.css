@@ -1,16 +1,105 @@
 /* 메일 변수 */
-.var-chip.per { background: #e3f6f3; color: #0c8577; } /* 사람마다 다른 변수 */
-.editor-subject { outline: none; line-height: 36px; min-height: 36px; white-space: pre-wrap; }
-.editor-body:empty::before, .editor-subject:empty::before { content: attr(data-placeholder); color: var(--text-disabled); }
-.mail-link { color: var(--blue-600); text-decoration: underline; }
-.mail-warn { padding: 8px 12px; border-radius: 4px; background: var(--yellow-50); color: #8a5300; font-size: 13px; font-weight: 500; }
-.var-row { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 8px; margin: 0 -8px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--text-neutral); text-align: left; }
-.var-row svg { flex: none; } .var-row:hover, .var-row:focus-visible { background: var(--grey-op-100); }
-.var-row small { font-size: 12px; font-weight: 500; color: #0c8577; }
-.q-box > .field { gap: 6px; } /* 사람마다 다른 값: 이름과 입력칸 */
-.var-custom { border-top: 1px solid var(--line); padding-top: 16px; }
-.time-pop { position: absolute; z-index: 30; right: 0; top: calc(100% + 4px); width: 240px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, .1); display: flex; flex-direction: column; gap: 12px; }
-.time-num { text-align: center; font-size: 18px !important; font-weight: 600; }
-.time-list { position: relative; height: 132px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px; display: flex; flex-direction: column; gap: 2px; }
-.time-list button { flex: none; height: 24px; border-radius: 4px; font-size: 13px; font-weight: 500; }
-.time-list button:hover { background: var(--grey-op-100); } .time-list button.sel { background: var(--violet-50); color: var(--violet-600); }
+.var-chip.per {
+  background: #e3f6f3;
+  color: #0c8577;
+}
+.editor-subject {
+  outline: none;
+  line-height: 36px;
+  min-height: 36px;
+  white-space: pre-wrap;
+}
+.editor-body:empty::before,
+.editor-subject:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-disabled);
+}
+.mail-link {
+  color: var(--blue-600);
+  text-decoration: underline;
+}
+.mail-warn {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--yellow-50);
+  color: #8a5300;
+  font-size: 13px;
+  font-weight: 500;
+}
+.var-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-neutral);
+  text-align: left;
+}
+.var-row svg {
+  flex: none;
+}
+.var-row:hover,
+.var-row:focus-visible {
+  background: var(--grey-op-100);
+}
+.var-row small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #0c8577;
+}
+.q-box > .field {
+  gap: 6px;
+}
+.var-custom {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.time-pop {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  top: calc(100% + 4px);
+  width: 240px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.time-num {
+  text-align: center;
+  font-size: 18px !important;
+  font-weight: 600;
+}
+.time-list {
+  position: relative;
+  height: 132px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.time-list button {
+  flex: none;
+  height: 24px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.time-list button:hover {
+  background: var(--grey-op-100);
+}
+.time-list button.sel {
+  background: var(--violet-50);
+  color: var(--violet-600);
+}

@@ -2,31 +2,103 @@ import { useState } from 'react'
 import { GripVertical, X } from 'lucide-react'
 import { ScoreInput } from './ui.jsx'
 
-// 개인 질문 · 공통 질문 카드 (질문 / 배점 / 요구조건). 질문자는 면접 진행 화면에서 정한다
-// 상태: 기본 · 마우스 올림(드래그 핸들 + 삭제 버튼) · 끄는 중(그림자 + 놓을 위치 선) — Figma '질문 카드 · 상태'
-export default function QuestionCard({ q, onChange, onRemove, over, handle, dragging, readOnly }) {
+// 면접 질문 카드 (질문·배점·요구조건)
+export default function QuestionCard({ question, onChange, onRemove, over, handle, dragging, readOnly }) {
   const [adding, setAdding] = useState(false)
   const [tag, setTag] = useState('')
-  const ch = fn => { const n = structuredClone(q); fn(n); onChange(n) }
+  const edit = fn => {
+    const next = structuredClone(question)
+    fn(next)
+    onChange(next)
+  }
   return (
     <div className={`card qcard ${dragging ? 'dragging' : ''}`}>
-      {handle && <span className="qcard-handle" aria-label="순서 바꾸기" {...handle}><GripVertical size={16} /></span>}
-      {onRemove && <button className="qcard-cancel" aria-label="질문 삭제" onClick={onRemove}><X size={12} strokeWidth={3} /></button>}
+      {handle && (
+        <span className="qcard-handle" aria-label="순서 바꾸기" {...handle}>
+          <GripVertical size={16} />
+        </span>
+      )}
+      {onRemove && (
+        <button className="qcard-cancel" aria-label="질문 삭제" onClick={onRemove}>
+          <X size={12} strokeWidth={3} />
+        </button>
+      )}
       <div className="col gap-24">
         <div className="col gap-16">
           <div className="col gap-8">
             <div className="row gap-12 items-start">
-              <textarea className="qcard-title fill" rows={1} aria-label="질문" readOnly={readOnly} value={q.text} placeholder="질문을 입력하세요"
-                onChange={e => ch(n => { n.text = e.target.value })} />
-              <span className="row gap-8 b2 c-muted no-shrink"><ScoreInput label="배점" value={q.max} max={over ? -1 : 100} disabled={readOnly} onChange={v => ch(n => { n.max = v })} />점</span>
+              <textarea
+                className="qcard-title fill"
+                rows={1}
+                aria-label="질문"
+                readOnly={readOnly}
+                value={question.text}
+                placeholder="질문을 입력하세요"
+                onChange={e =>
+                  edit(next => {
+                    next.text = e.target.value
+                  })
+                }
+              />
+              <span className="row gap-8 b2 c-muted no-shrink">
+                <ScoreInput
+                  label="배점"
+                  value={question.max}
+                  max={over ? -1 : 100}
+                  disabled={readOnly}
+                  onChange={v =>
+                    edit(next => {
+                      next.max = v
+                    })
+                  }
+                />
+                점
+              </span>
             </div>
           </div>
           <div className="tag-row">
-            {(q.tags || []).map((t, i) => <span key={i} className="tag">{t}{!readOnly && <button className="hover-only" aria-label="요구조건 빼기" onClick={() => ch(n => { n.tags.splice(i, 1) })}><X size={11} /></button>}</span>)}
-            {readOnly ? null : adding
-              ? <input className="input tag-input" autoFocus aria-label="요구조건" value={tag} placeholder="요구조건 입력 후 Enter" onChange={e => setTag(e.target.value)}
-                  onBlur={() => setAdding(false)} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && tag.trim()) { ch(n => { (n.tags ??= []).push(tag.trim()) }); setTag(''); setAdding(false) } }} />
-              : <button className="qcard-add" onClick={() => setAdding(true)}>+ 요구조건</button>}
+            {(question.tags || []).map((t, i) => (
+              <span key={i} className="tag">
+                {t}
+                {!readOnly && (
+                  <button
+                    className="hover-only"
+                    aria-label="요구조건 빼기"
+                    onClick={() =>
+                      edit(next => {
+                        next.tags.splice(i, 1)
+                      })
+                    }
+                  >
+                    <X size={11} />
+                  </button>
+                )}
+              </span>
+            ))}
+            {readOnly ? null : adding ? (
+              <input
+                className="input tag-input"
+                autoFocus
+                aria-label="요구조건"
+                value={tag}
+                placeholder="요구조건 입력 후 Enter"
+                onChange={e => setTag(e.target.value)}
+                onBlur={() => setAdding(false)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing && tag.trim()) {
+                    edit(next => {
+                      ;(next.tags ??= []).push(tag.trim())
+                    })
+                    setTag('')
+                    setAdding(false)
+                  }
+                }}
+              />
+            ) : (
+              <button className="qcard-add" onClick={() => setAdding(true)}>
+                + 요구조건
+              </button>
+            )}
           </div>
         </div>
       </div>

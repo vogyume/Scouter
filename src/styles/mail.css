@@ -1,24 +1,139 @@
 /* 메일 편집기 */
-.mail-editor { padding: 16px 32px 20px; }
-.mail-notice { background: var(--yellow-50); border-radius: 4px; padding: 8px 12px; margin-top: 8px; }
-.mail-name { border: 0; outline: none; height: 32px; }
-.mail-subject { line-height: 36px; }
-.mail-view { padding: 10px 0; border-bottom: 1px solid var(--line); }
-.table td.t-mail { background: var(--bg-table); white-space: pre-wrap; text-align: left; padding: 16px 20px; line-height: 1.7; } /* 발송 목록에서 펼친 본문 */
-.mail-copy + .mail-copy { padding-top: 16px; }
-.editor-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); min-height: 52px; }
-.editor-row > .label { min-width: 56px; flex: none; color: var(--text-muted); white-space: nowrap; }
-.editor-body { flex: 1; outline: none; font-size: 14px; line-height: 1.9; white-space: pre-wrap; padding: 12px 0; min-height: 300px; }
-.var-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 6px; border-radius: 4px; background: var(--violet-50); color: var(--violet-600); font-size: 13px; font-weight: 500; margin: 0 2px; user-select: all; }
-.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--text-muted); padding-top: 12px; }
-.toolbar > * { white-space: nowrap; }
-.toolbar b, .toolbar i, .toolbar u, .toolbar s { cursor: pointer; }
-.chip-input { min-height: 36px; border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: #fff; position: relative; }
-.chip-input input { border: 0; outline: none; flex: 1; min-width: 80px; font-size: 13px; height: 26px; }
-.text-link { font-size: 13px; color: var(--text-subtle); display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; height: 26px; border-radius: 4px; }
-.text-link.flat { align-self: flex-start; padding: 0; }
-.text-link:hover { background: var(--grey-op-100); }
-.picker { position: relative; }
-.picker .input { width: 180px; height: 26px; }
-.picker .dropdown { width: 200px; right: auto; }
-.vsep { width: 1px; height: 14px; background: var(--line); }
+.mail-editor {
+  padding: 16px 32px 20px;
+}
+.mail-notice {
+  background: var(--yellow-50);
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+.mail-name {
+  border: 0;
+  outline: none;
+  height: 32px;
+}
+.mail-subject {
+  line-height: 36px;
+}
+.mail-view {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.table td.t-mail {
+  background: var(--bg-table);
+  white-space: pre-wrap;
+  text-align: left;
+  padding: 16px 20px;
+  line-height: 1.7;
+} /* 발송 목록에서 펼친 본문 */
+.mail-copy + .mail-copy {
+  padding-top: 16px;
+}
+.editor-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 52px;
+}
+.editor-row > .label {
+  min-width: 56px;
+  flex: none;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.editor-body {
+  flex: 1;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  padding: 12px 0;
+  min-height: 300px;
+}
+.var-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--violet-50);
+  color: var(--violet-600);
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 2px;
+  user-select: all;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding-top: 12px;
+}
+.toolbar > * {
+  white-space: nowrap;
+}
+.toolbar b,
+.toolbar i,
+.toolbar u,
+.toolbar s {
+  cursor: pointer;
+}
+.chip-input {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  background: #fff;
+  position: relative;
+}
+.chip-input input {
+  border: 0;
+  outline: none;
+  flex: 1;
+  min-width: 80px;
+  font-size: 13px;
+  height: 26px;
+}
+.text-link {
+  font-size: 13px;
+  color: var(--text-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  height: 26px;
+  border-radius: 4px;
+}
+.text-link.flat {
+  align-self: flex-start;
+  padding: 0;
+}
+.text-link:hover {
+  background: var(--grey-op-100);
+}
+.picker {
+  position: relative;
+}
+.picker .input {
+  width: 180px;
+  height: 26px;
+}
+.picker .dropdown {
+  width: 200px;
+  right: auto;
+}
+.vsep {
+  width: 1px;
+  height: 14px;
+  background: var(--line);
+}

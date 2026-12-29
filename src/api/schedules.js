@@ -1,9 +1,14 @@
-// 면접 일정 · PUT /interview-schedules
+// PUT /interview-schedules
 export const schedulesApi = update => ({
-  // changes: { 지원자: { at, place } }. 값이 비면 일정·장소를 지운다
-  save: changes => update(s => Object.entries(changes).forEach(([id, v]) => {
-    const a = s.applicants.find(x => x.id === id)
-    if (v.at) a.interviewAt = v.at; else delete a.interviewAt
-    if (v.place.trim()) a.interviewPlace = v.place.trim(); else delete a.interviewPlace
-  })),
+  // changes: { [지원자 id]: { at, place } }, 빈 값은 삭제
+  save: changes =>
+    update(state =>
+      Object.entries(changes).forEach(([id, v]) => {
+        const applicant = state.applicants.find(x => x.id === id)
+        if (v.at) applicant.interviewAt = v.at
+        else delete applicant.interviewAt
+        if (v.place.trim()) applicant.interviewPlace = v.place.trim()
+        else delete applicant.interviewPlace
+      }),
+    ),
 })

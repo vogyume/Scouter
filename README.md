@@ -1,6 +1,6 @@
 # 스카우터 · 개선 시안 웹빌드
 
-Figma '취합본' 개선안을 예시 데이터로 실제로 눌러 볼 수 있게 만든 시안입니다. 서버 없이 브라우저에서만 동작하고, 입력한 내용은 브라우저(localStorage)에 저장됩니다.
+Figma 시안을 예시 데이터로 실제로 눌러 볼 수 있게 만든 퍼블리싱 결과물입니다. 서버 없이 브라우저에서만 동작하고, 입력한 내용은 브라우저(localStorage)에 저장됩니다.
 
 ## 실행
 
@@ -8,6 +8,8 @@ Figma '취합본' 개선안을 예시 데이터로 실제로 눌러 볼 수 있�
 npm install
 npm run dev      # 개발 서버
 npm run build    # dist/ 정적 빌드 (아무 정적 호스팅에 올리면 됨, HashRouter 사용)
+npm run lint     # 코드 검사 (oxlint)
+npm run format   # 코드 정렬 (Prettier)
 ```
 
 SNB 아래 [초기화]를 누르면 예시 데이터가 처음 상태로 돌아갑니다.
@@ -21,7 +23,7 @@ SNB 아래 [초기화]를 누르면 예시 데이터가 처음 상태로 돌아�
 | `src/lib/` | 화면과 관계없는 계산 규칙 (점수 합계, 심사 상태, 버튼 문구, 일정 겹침, 메일 변수, 날짜) |
 | `src/constants/` | 전형, 파트, 심사 상태 같은 고정값 |
 | `src/components/` | 여러 화면이 함께 쓰는 부품 |
-| `src/pages/` | 화면. 큰 화면(`DocEval`, `Interview`, `MailCompose`)은 폴더 안에서 영역별로 나눔 |
+| `src/pages/` | 화면. 큰 화면은 폴더로 두고(`index.jsx`) 그 화면에서만 쓰는 부품을 함께 넣음 |
 | `src/styles/` | 스타일. `index.css`가 정한 순서대로 불러오며, 순서를 바꾸면 화면이 달라진다. 간격·정렬처럼 한 가지만 하는 클래스는 `utilities.css`에 있다 |
 | `src/data/mock.js` | 예시 데이터. `api/`에서만 읽는다. 실제 이름·학번은 쓰지 않음 |
 
@@ -39,12 +41,17 @@ api.applicants.decide(id, '서류', true)
 
 ```js
 // 지금
-remove: id => update(s => { s.templates = s.templates.filter(x => x.id !== id) }),
+remove: id =>
+  update(state => {
+    state.templates = state.templates.filter(t => t.id !== id)
+  }),
 
 // 연결 후 (http는 새로 만들 요청 함수)
 remove: async id => {
   await http.delete(`/mail-templates/${id}`)
-  update(s => { s.templates = s.templates.filter(x => x.id !== id) })
+  update(state => {
+    state.templates = state.templates.filter(t => t.id !== id)
+  })
 },
 ```
 

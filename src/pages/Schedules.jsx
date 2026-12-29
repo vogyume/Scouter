@@ -11,23 +11,44 @@ import { CalNav, MonthGrid, WeekGrid } from '../components/Calendar.jsx'
 
 export default function Schedules() {
   const { state } = useStore()
-  const nav = useNavigate()
+  const navigate = useNavigate()
   const [view, setView] = useState('월별')
   const [day, setDay] = useState(() => startOfDay(new Date()))
   const events = state.applicants.filter(a => a.status.면접 && a.interviewAt).map(toEvent)
-  const month = new Date(day.getFullYear(), day.getMonth(), 1), start = weekStart(day)
+  const month = new Date(day.getFullYear(), day.getMonth(), 1)
+  const start = weekStart(day)
   const move = n => setDay(view === '월별' ? new Date(day.getFullYear(), day.getMonth() + n, 1) : addDays(day, n * 7))
   return (
     <div className="page">
-      <div className="page-header flush"><PageTitle title="면접 일정" /><span className="spacer" />
-        <Button variant="primary" onClick={() => nav('/schedules/new')}><Plus size={16} />일정 생성</Button></div>
+      <div className="page-header flush">
+        <PageTitle title="면접 일정" />
+        <span className="spacer" />
+        <Button variant="primary" onClick={() => navigate('/schedules/new')}>
+          <Plus size={16} />
+          일정 생성
+        </Button>
+      </div>
       <section className="panel cal-panel">
         <div className="row gap-12 wrap">
-          <CalNav title={view === '월별' ? `${month.getFullYear()}년 ${month.getMonth() + 1}월` : `${koDay(start)} ~ ${koDay(addDays(start, 6))}`} onMove={move} />
+          <CalNav
+            title={
+              view === '월별'
+                ? `${month.getFullYear()}년 ${month.getMonth() + 1}월`
+                : `${koDay(start)} ~ ${koDay(addDays(start, 6))}`
+            }
+            onMove={move}
+          />
           <span className="spacer" />
           <Segmented value={view} onChange={setView} options={['월별', '주별'].map(v => ({ value: v, label: v }))} />
         </div>
-        <div className="cal-legend">{Object.entries(PART_COLORS).map(([p, c]) => <span key={p} style={{ '--ev': c }}><span className="cal-dot" />{p}</span>)}</div>
+        <div className="cal-legend">
+          {Object.entries(PART_COLORS).map(([part, color]) => (
+            <span key={part} style={{ '--ev': color }}>
+              <span className="cal-dot" />
+              {part}
+            </span>
+          ))}
+        </div>
         {view === '월별' ? <MonthGrid month={month} events={events} /> : <WeekGrid start={start} events={events} />}
       </section>
     </div>

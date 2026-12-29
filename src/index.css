@@ -1,14 +1,14 @@
-/* 뒤에 오는 파일이 앞 파일의 값을 덮어쓰는 곳이 있어 순서를 바꾸면 화면이 달라진다 */
-@import './styles/tokens.css'; /* 색·라운딩 변수, 글자 크기 */
-@import './styles/layout.css'; /* 화면 틀, 왼쪽 메뉴 */
-@import './styles/controls.css'; /* 버튼, 입력칸, 배지, 탭 */
-@import './styles/table.css'; /* 표, 왼쪽 목록 패널 */
-@import './styles/evaluation.css'; /* 정보 줄, 답변, 면접 질문지, 메모, 채팅 */
-@import './styles/mail.css'; /* 메일 편집기 */
-@import './styles/design.css'; /* 평가 설계 */
-@import './styles/detail.css'; /* 상세 화면 3단, 공통 질문, 질문 카드 */
-@import './styles/responsive.css'; /* 폭에 따른 배치 */
-@import './styles/modal.css'; /* 가운데 뜨는 창 */
-@import './styles/schedule.css'; /* 면접 일정 달력 */
-@import './styles/mail-vars.css'; /* 메일 변수, 시간 선택 */
-@import './styles/utilities.css'; /* 간격·정렬처럼 한 가지만 하는 클래스. 맨 뒤에 둔다 */
+/* 순서에 따라 값을 덮어쓰므로 바꾸지 않는다 */
+@import './styles/tokens.css';
+@import './styles/layout.css';
+@import './styles/controls.css';
+@import './styles/table.css';
+@import './styles/evaluation.css';
+@import './styles/mail.css';
+@import './styles/design.css';
+@import './styles/detail.css';
+@import './styles/responsive.css';
+@import './styles/modal.css';
+@import './styles/schedule.css';
+@import './styles/mail-vars.css';
+@import './styles/utilities.css';

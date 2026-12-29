@@ -1,44 +1,224 @@
-/* 상세 화면 3단 (취합본: 목록 168 · 본문 · 오른쪽 420) */
-.main-panel { padding: 32px; }
-.answer-panel { padding: 32px; }
-.q-comments { width: 240px; flex: none; margin-top: var(--cm-top, 0px); transition: margin-top .2s ease; } /* 선택한 문항 옆에 열림 */
-.side-panel { width: 420px; flex: none; padding: 24px 20px; display: flex; flex-direction: column; }
-.eval-note { border: 0; border-radius: 0; min-height: 132px; padding: 16px 14px; }
-.eval-note.bordered { border: 1px solid var(--line); border-radius: var(--r-md); min-height: 135px; }
+/* 상세 화면 3단 */
+.main-panel {
+  padding: 32px;
+}
+.answer-panel {
+  padding: 32px;
+}
+.q-comments {
+  width: 240px;
+  flex: none;
+  margin-top: var(--cm-top, 0px);
+  transition: margin-top 0.2s ease;
+}
+.side-panel {
+  width: 420px;
+  flex: none;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.eval-note {
+  border: 0;
+  border-radius: 0;
+  min-height: 132px;
+  padding: 16px 14px;
+}
+.eval-note.bordered {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  min-height: 135px;
+}
 /* 배점 표 */
-.score-table { background: var(--bg-table); border-radius: var(--r-md); padding: 4px 16px; }
-/* 공통 질문 설계: HR 등록 항목(보기 전용) · 컬처핏 후보 고르기 */
-.panel-title { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; } /* 제목 + 안내 문구 */
-.hr-card { display: flex; align-items: center; min-height: 50px; padding: 8px 16px; font-size: 14px; font-weight: 600; } /* 박스형 질문 */
-.hr-card.script { display: block; padding: 16px; font-weight: 500; white-space: pre-line; } /* 줄글 멘트 */
-.pick-card { padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--bg-table); }
-.pick-card.on { background: #fff; border-color: var(--violet-300); }
-.pick-label { font-size: 14px; font-weight: 600; min-height: 32px; cursor: pointer; }
-.pick-label input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--violet-500); cursor: inherit; }
-.pick-label:has(input:disabled) { cursor: default; }
-.score-input:disabled { background: var(--grey-100); color: var(--text-disabled); }
-/* 질문 카드 · 상태 (기본 / 마우스 올림 / 끄는 중) */
-.qcard { position: relative; padding: 16px; background: #fff; }
-.qcard-title { font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--text-neutral); border: 0; outline: none; resize: none; padding: 4px 0 0; background: none; field-sizing: content; min-height: 28px; }
-.tag-input { width: 160px; height: 24px; }
-.tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } /* 요구조건 칩 줄 */
-.qcard .tag .hover-only { display: none; }
-.qcard .tag:hover .hover-only { display: inline-flex; }
-.qcard-add { height: 24px; padding: 0 2px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; color: rgba(0, 12, 30, .8); }
-.qcard-add:hover { background: var(--grey-op-100); }
-.qcard-handle, .qcard-cancel { position: absolute; opacity: 0; pointer-events: none; transition: opacity .1s; }
-.qcard-handle { left: -8px; top: 19px; width: 16px; height: 28px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--text-muted); cursor: grab; display: grid; place-items: center; z-index: 1; } /* 카드 왼쪽 가장자리에 반쯤 걸침 */
-.qcard-handle::before { content: ''; position: absolute; inset: -6px -4px; } /* 잡는 범위 24×40 */
-.qcard-handle svg { width: 14px; height: 14px; }
-.qcard-handle:hover { color: var(--text-neutral); }
-.qcard-cancel { right: -10px; top: -10px; width: 20px; height: 20px; border-radius: 999px; background: var(--text-neutral); color: #fff; display: grid; place-items: center; z-index: 1; }
-.qcard-cancel::before { content: ''; position: absolute; inset: -6px; } /* 누르는 범위 32×32 */
-.qcard:hover .qcard-handle, .qcard:hover .qcard-cancel, .qcard:focus-within .qcard-cancel { opacity: 1; pointer-events: auto; }
-.qcard.dragging { box-shadow: 0 8px 24px rgba(15, 18, 26, .12); }
-.qcard.dragging .qcard-cancel { opacity: 0; pointer-events: none; }
-.qcard.dragging .qcard-handle { opacity: 1; cursor: grabbing; }
-.sortable { --gap: 12px; gap: var(--gap); }
-.sort-item { position: relative; }
-.drop-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--violet-600); pointer-events: none; }
-.drop-line.top { top: calc(var(--gap) / -2 - 1px); }
-.drop-line.bottom { bottom: calc(var(--gap) / -2 - 1px); }
+.score-table {
+  background: var(--bg-table);
+  border-radius: var(--r-md);
+  padding: 4px 16px;
+}
+/* 공통 질문 설계 */
+.panel-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 4px;
+} /* 제목 + 안내 문구 */
+.hr-card {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+} /* 박스형 질문 */
+.hr-card.script {
+  display: block;
+  padding: 16px;
+  font-weight: 500;
+  white-space: pre-line;
+} /* 줄글 멘트 */
+.pick-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--bg-table);
+}
+.pick-card.on {
+  background: #fff;
+  border-color: var(--violet-300);
+}
+.pick-label {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 32px;
+  cursor: pointer;
+}
+.pick-label input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--violet-500);
+  cursor: inherit;
+}
+.pick-label:has(input:disabled) {
+  cursor: default;
+}
+.score-input:disabled {
+  background: var(--grey-100);
+  color: var(--text-disabled);
+}
+/* 질문 카드 */
+.qcard {
+  position: relative;
+  padding: 16px;
+  background: #fff;
+}
+.qcard-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-neutral);
+  border: 0;
+  outline: none;
+  resize: none;
+  padding: 4px 0 0;
+  background: none;
+  field-sizing: content;
+  min-height: 28px;
+}
+.tag-input {
+  width: 160px;
+  height: 24px;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+} /* 요구조건 칩 줄 */
+.qcard .tag .hover-only {
+  display: none;
+}
+.qcard .tag:hover .hover-only {
+  display: inline-flex;
+}
+.qcard-add {
+  height: 24px;
+  padding: 0 2px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(0, 12, 30, 0.8);
+}
+.qcard-add:hover {
+  background: var(--grey-op-100);
+}
+.qcard-handle,
+.qcard-cancel {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+.qcard-handle {
+  left: -8px;
+  top: 19px;
+  width: 16px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--text-muted);
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+} /* 카드 왼쪽 가장자리에 반쯤 걸침 */
+.qcard-handle::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+} /* 잡는 범위 24×40 */
+.qcard-handle svg {
+  width: 14px;
+  height: 14px;
+}
+.qcard-handle:hover {
+  color: var(--text-neutral);
+}
+.qcard-cancel {
+  right: -10px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--text-neutral);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.qcard-cancel::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+} /* 누르는 범위 32×32 */
+.qcard:hover .qcard-handle,
+.qcard:hover .qcard-cancel,
+.qcard:focus-within .qcard-cancel {
+  opacity: 1;
+  pointer-events: auto;
+}
+.qcard.dragging {
+  box-shadow: 0 8px 24px rgba(15, 18, 26, 0.12);
+}
+.qcard.dragging .qcard-cancel {
+  opacity: 0;
+  pointer-events: none;
+}
+.qcard.dragging .qcard-handle {
+  opacity: 1;
+  cursor: grabbing;
+}
+.sortable {
+  --gap: 12px;
+  gap: var(--gap);
+}
+.sort-item {
+  position: relative;
+}
+.drop-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--violet-600);
+  pointer-events: none;
+}
+.drop-line.top {
+  top: calc(var(--gap) / -2 - 1px);
+}
+.drop-line.bottom {
+  bottom: calc(var(--gap) / -2 - 1px);
+}

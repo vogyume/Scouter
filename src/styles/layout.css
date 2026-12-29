@@ -1,46 +1,262 @@
 /* 레이아웃 */
-.app { display: flex; min-height: 100vh; }
-.viewport { flex: 1; min-width: 0; padding: 36px 32px; }
-.page { display: flex; flex-direction: column; gap: 24px; } /* 넓은 화면에서도 화면 끝까지 채움 */
-.page-header { display: flex; align-items: center; gap: 12px; padding-right: 20px; min-height: 32px; }
-.page-header.flush { padding-right: 0; }
-.page-header:has(> .h4) { min-height: 38px; }
-.page-header .spacer, .spacer { flex: 1; }
-.row { display: flex; align-items: center; }
-.col { display: flex; flex-direction: column; }
-.gap-2 { gap: 2px; } .gap-20 { gap: 20px; } .gap-4 { gap: 4px; } .gap-6 { gap: 6px; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; } .gap-24 { gap: 24px; } .gap-28 { gap: 28px; } .gap-32 { gap: 32px; } .gap-48 { gap: 48px; }
-.fill { flex: 1; min-width: 0; }
-.body-row { display: flex; gap: 16px; align-items: flex-start; }
-.body-row.stretch { align-items: stretch; min-height: calc(100vh - 128px); }
-.body-row.stretch > .list-panel { align-self: flex-start; }
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+.viewport {
+  flex: 1;
+  min-width: 0;
+  padding: 36px 32px;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 20px;
+  min-height: 32px;
+}
+.page-header.flush {
+  padding-right: 0;
+}
+.page-header:has(> .h4) {
+  min-height: 38px;
+}
+.page-header .spacer,
+.spacer {
+  flex: 1;
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.gap-2 {
+  gap: 2px;
+}
+.gap-20 {
+  gap: 20px;
+}
+.gap-4 {
+  gap: 4px;
+}
+.gap-6 {
+  gap: 6px;
+}
+.gap-8 {
+  gap: 8px;
+}
+.gap-12 {
+  gap: 12px;
+}
+.gap-16 {
+  gap: 16px;
+}
+.gap-24 {
+  gap: 24px;
+}
+.gap-28 {
+  gap: 28px;
+}
+.gap-32 {
+  gap: 32px;
+}
+.gap-48 {
+  gap: 48px;
+}
+.fill {
+  flex: 1;
+  min-width: 0;
+}
+.body-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.body-row.stretch {
+  align-items: stretch;
+  min-height: calc(100vh - 128px);
+}
+.body-row.stretch > .list-panel {
+  align-self: flex-start;
+}
 
-.panel { background: var(--bg-light); border-radius: 12px; }
-.panel.pad-32 { padding: 32px; } .panel.pad-24 { padding: 24px 20px; } .panel.pad-12 { padding: 12px; }
-.card { border: 1px solid var(--line); border-radius: var(--r-md); }
+.panel {
+  background: var(--bg-light);
+  border-radius: 12px;
+}
+.panel.pad-32 {
+  padding: 32px;
+}
+.panel.pad-24 {
+  padding: 24px 20px;
+}
+.panel.pad-12 {
+  padding: 12px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
 
-/* SNB (취합본 1211:29643 수치) */
-.snb { width: 256px; flex: none; background: var(--bg-sidebar); border-right: 1px solid var(--line); padding: 28px 11px 20px 12px;
-  display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; transition: width .15s; }
-.snb.closed { width: 64px; padding: 28px 12px 20px; }
-.snb-brand { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; height: 32px; flex: none; }
-.snb-logo { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 20px; letter-spacing: -0.2px; color: var(--grey-900); }
-.snb-brand .icon-btn { width: 32px; height: 32px; }
-.snb-guide { display: flex; background: var(--grey-op-50); border-radius: var(--r-sm); height: 36px; align-items: center; margin: 0 4px; flex: none; }
-.snb-guide button { flex: 1; font-size: 13px; font-weight: 500; color: var(--text-subtle); height: 100%; }
-.snb-guide i { width: 1px; height: 12px; background: var(--grey-300); }
-.snb-nav { display: flex; flex-direction: column; gap: 6px; }
-.snb-item { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; color: var(--text-muted); width: 100%; text-align: left; flex: none; }
-.snb-item:hover { background: var(--grey-op-100); }
-.snb-item.active { background: var(--grey-op-200); color: var(--text-neutral); font-weight: 600; }
-.snb-item .chev { margin-left: auto; color: var(--text-subtle); display: inline-grid; }
-.snb-mail { display: flex; flex-direction: column; gap: 2px; }
-.snb-sub { display: flex; flex-direction: column; padding-left: 28px; }
-.snb-sub .snb-item { height: 32px; font-size: 13px; font-weight: 400; color: var(--text-subtle); }
-.snb-sub .snb-item.active { font-weight: 600; color: var(--text-neutral); }
-.snb-divider { height: 1px; background: var(--grey-op-100); flex: none; }
-.snb-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; flex: none; }
-.snb-foot .icon-btn { width: 32px; height: 32px; }
-.avatar { width: 32px; height: 32px; border-radius: 50%; background: #0b5394; color: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 500; flex: none; }
-.snb.closed .snb-brand { justify-content: center; padding: 0; }
-.snb.closed .snb-item { justify-content: center; padding: 0; }
-.snb.closed .snb-foot { justify-content: center; padding: 0; }
+/* SNB */
+.snb {
+  width: 256px;
+  flex: none;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--line);
+  padding: 28px 11px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  transition: width 0.15s;
+}
+.snb.closed {
+  width: 64px;
+  padding: 28px 12px 20px;
+}
+.snb-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  height: 32px;
+  flex: none;
+}
+.snb-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.2px;
+  color: var(--grey-900);
+}
+.snb-brand .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+.snb-guide {
+  display: flex;
+  background: var(--grey-op-50);
+  border-radius: var(--r-sm);
+  height: 36px;
+  align-items: center;
+  margin: 0 4px;
+  flex: none;
+}
+.snb-guide button {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-subtle);
+  height: 100%;
+}
+.snb-guide i {
+  width: 1px;
+  height: 12px;
+  background: var(--grey-300);
+}
+.snb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.snb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  width: 100%;
+  text-align: left;
+  flex: none;
+}
+.snb-item:hover {
+  background: var(--grey-op-100);
+}
+.snb-item.active {
+  background: var(--grey-op-200);
+  color: var(--text-neutral);
+  font-weight: 600;
+}
+.snb-item .chev {
+  margin-left: auto;
+  color: var(--text-subtle);
+  display: inline-grid;
+}
+.snb-mail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.snb-sub {
+  display: flex;
+  flex-direction: column;
+  padding-left: 28px;
+}
+.snb-sub .snb-item {
+  height: 32px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+.snb-sub .snb-item.active {
+  font-weight: 600;
+  color: var(--text-neutral);
+}
+.snb-divider {
+  height: 1px;
+  background: var(--grey-op-100);
+  flex: none;
+}
+.snb-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  flex: none;
+}
+.snb-foot .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #0b5394;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  flex: none;
+}
+.snb.closed .snb-brand {
+  justify-content: center;
+  padding: 0;
+}
+.snb.closed .snb-item {
+  justify-content: center;
+  padding: 0;
+}
+.snb.closed .snb-foot {
+  justify-content: center;
+  padding: 0;
+}
