@@ -8,7 +8,7 @@ const TABS = ['전체', '예약', '발송', '실패']
 const color = s => (s === '실패' ? 'red' : s === '예약' ? 'grey' : 'violet')
 
 export default function MailList() {
-  const { state, update, toast } = useStore()
+  const { state, api, toast } = useStore()
   const [picking, setPicking] = useState(false)
   const [tab, setTab] = useState('전체')
   const [q, setQ] = useState('')
@@ -36,8 +36,8 @@ export default function MailList() {
                   <td><Badge color={color(m.status)}>{m.status}</Badge></td>
                   <td>{m.at}</td>
                   <td onClick={e => e.stopPropagation()}>
-                    {m.status === '예약' && <Button size="sm" onClick={() => { update(s => { s.sent = s.sent.filter(x => x.id !== m.id) }); toast('예약을 취소했어요') }}>예약 취소</Button>}
-                    {m.status === '실패' && <Button size="sm" onClick={() => { update(s => { s.sent.find(x => x.id === m.id).status = '발송' }); toast('다시 보냈어요') }}>다시 보내기</Button>}
+                    {m.status === '예약' && <Button size="sm" onClick={() => { api.mails.cancel(m.id); toast('예약을 취소했어요') }}>예약 취소</Button>}
+                    {m.status === '실패' && <Button size="sm" onClick={() => { api.mails.resend(m.id); toast('다시 보냈어요') }}>다시 보내기</Button>}
                   </td>
                 </tr>
                 {open === m.id && (

@@ -31,3 +31,9 @@ export function formatValue(type, raw, members) {
   if (type === '사람') return raw.map(id => members.find(m => m.id === id)?.name).filter(Boolean).join(', ')
   return type === '날짜' ? fullDate(raw) : raw.trim()
 }
+
+// 한 지원자에게 들어갈 변수 값. vals는 공통이면 { 변수: 값 }, 사람마다 다르면 { 변수: { 지원자: 값 } }
+export const varValue = (v, a, vals, members) => AUTO_VARS.some(x => x.name === v.name)
+  ? autoValue(v.name, a)
+  : formatValue(v.type, v.per ? vals[v.name]?.[a?.id] : vals[v.name], members)
+export const fillText = (text, vars, valueOf) => vars.reduce((t, v) => t.replaceAll(`{${v.name}}`, () => valueOf(v)), text)

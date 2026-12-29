@@ -5,7 +5,7 @@ import { useStore } from '../store.jsx'
 import { Button, IconButton, Modal, SearchField } from '../components/ui.jsx'
 
 export default function TemplateList() {
-  const { state, update, toast } = useStore()
+  const { state, api, toast } = useStore()
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const [removing, setRemoving] = useState(null) // 삭제를 확인 중인 템플릿
@@ -36,7 +36,7 @@ export default function TemplateList() {
       </section>
       {removing && (
         <Modal title="템플릿을 삭제할까요?" onClose={() => setRemoving(null)} footer={<><Button onClick={() => setRemoving(null)}>취소</Button>
-          <Button variant="danger" onClick={() => { update(s => { s.templates = s.templates.filter(x => x.id !== removing.id) }); setRemoving(null); toast('템플릿을 지웠어요') }}>삭제</Button></>}>
+          <Button variant="danger" onClick={() => { api.templates.remove(removing.id); setRemoving(null); toast('템플릿을 지웠어요') }}>삭제</Button></>}>
           <span className="b1 c-muted">{removing.name} 템플릿을 지우면 되돌릴 수 없어요.</span>
         </Modal>
       )}

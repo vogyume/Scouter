@@ -13,3 +13,7 @@ export const fullAt = iso => `${fullDate(iso)} ${hm(iso)}`
 export const koDay = d => `${d.getMonth() + 1}월 ${d.getDate()}일`
 export const koRange = (iso, mins) => { const d = new Date(iso); return `${koDay(d)} (${DOW[d.getDay()]}) ${hm(iso)} ~ ${hm(addMins(iso, mins))} (${mins}분)` }
 export const koHour = h => `${h < 12 ? '오전' : '오후'} ${h > 12 ? h - 12 : h}시`
+export const monthDay = iso => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일` // 1월 3일
+export const clock = () => new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) // 14:06
+export const savedLabel = d => `${koDay(d)}(${DOW[d.getDay()]}) ${hm(toISO(d))}` // 12월 8일(화) 21:10
+export const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate())

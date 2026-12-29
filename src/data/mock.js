@@ -1,6 +1,7 @@
 // 시안용 예시 데이터. 실제 이름·학번·답변은 쓰지 않는다.
 
 export const ME = 'm1'
+export const evaluators = ['m2', 'm3', 'm4'] // 나를 뺀 평가자
 
 export const members = [
   { id: 'm1', name: '멤버1', part: 'Product Design', role: '리쿠르팅 매니저', email: 'member1@example.com' },
@@ -11,16 +12,9 @@ export const members = [
   { id: 'm6', name: '멤버6', part: 'HR', role: '평가자', email: 'member6@example.com' },
 ]
 
-export const STAGES = ['서류', '과제', '면접', '인큐베이팅']
-export const PARTS = ['디자인', '마케팅', 'HR', 'PM']
-// 면접 일정 달력의 파트 색 (기존 서비스 순서)
-export const PART_COLORS = { 회계: '#f5b53d', HR: '#f5a623', 마케팅: '#3fa7b5', 리걸: '#8b95a1', PM: '#f04452', 백엔드: '#5b4dff', 안드로이드: '#2fae72', iOS: '#f08c2e', 프론트엔드: '#3182f6', 디자인: '#b45be0' }
-export const INTERVIEW_MINS = 60
-
 // 학기: 현재 리크루팅 학기만 수정할 수 있고 지난 학기는 조회만 한다
 export const SEMESTERS = ['26-1', '26-2', '27-1']
 export const CURRENT_SEMESTER = '27-1'
-
 
 const base = (i, name, part, extra = {}) => ({
   id: 'a' + i, name, part, studentId: '2026' + String(i).padStart(4, '0'), dept: ['컴퓨터학부', '글로벌미디어학부', '경영학부', '산업정보시스템공학과'][i % 4],
@@ -28,17 +22,7 @@ const base = (i, name, part, extra = {}) => ({
   appliedAt: '2026-09-0' + ((i % 8) + 1), ...extra,
 })
 
-// stage: 현재 도달한 전형, status: 전형별 심사 상태 (IA v2 기준)
-// 서류: 심사 중 → 합격/불합격
-// 과제: 공지 전 → 제출 대기 → 제출 완료 → 합격/불합격
-// 면접: 진행 전 → 진행 중(면접 화면 입장) → 심사 대기(면접 종료) → 심사 중(평가 1건 이상 제출) → 합격/불합격. 합불 전 상태는 면접 기록으로 계산한다 (lib/interview.js)
-// 인큐베이팅: 인큐베이팅 중 → 멤버 등록 완료/인큐베이팅 탈락
-export const STATUS_OPTS = {
-  서류: ['심사 중', '합격', '불합격'],
-  과제: ['공지 전', '제출 대기', '제출 완료', '합격', '불합격'],
-  면접: ['진행 전', '진행 중', '심사 대기', '심사 중', '합격', '불합격'],
-  인큐베이팅: ['인큐베이팅 중', '멤버 등록 완료', '인큐베이팅 탈락'],
-}
+// stage: 현재 도달한 전형, status: 전형별 심사 상태 (constants/recruiting.js)
 export const applicants = [
   base(1, '지원자1', '디자인', { stage: '면접', status: { 서류: '합격', 과제: '합격', 면접: '진행 전' }, interviewAt: '2026-12-10T14:00', interviewPlace: '동방' }),
   base(2, '지원자2', '디자인', { stage: '면접', status: { 서류: '합격', 과제: '합격', 면접: '진행 전' }, interviewAt: '2026-12-10T14:30', interviewPlace: '동방' }),
@@ -87,7 +71,6 @@ export const docQuestions = [
   { id: 'q2', title: '가장 기억에 남는 협업 경험을 말씀해주세요. (공백 포함 500자 내외)', max: 20 },
   { id: 'q3', title: '(선택) 지원자를 더 잘 알 수 있는 포트폴리오를 제출해주세요. (하나의 PDF 혹은 웹링크 첨부)', max: 0 },
 ]
-export const DOC_MAX = docQuestions.reduce((s, q) => s + q.max, 0)
 
 export const docAnswer = {
   q1: '지원 동기 답변 예시입니다. 학교생활에서 겪은 불편을 계기로 서비스에 관심을 갖게 되었고, 직접 사용자에게 필요한 프로덕트를 만들어 보고 싶어 지원했습니다.\n디자인에 관심을 갖고 있었지만 실제 프로젝트 경험이 부족해, 다른 직군과 협업하며 실무에 가까운 경험을 쌓고 싶습니다.',

@@ -1,38 +1,37 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store.jsx'
-import { ME, docQuestions, docAnswer, taskQuestions, taskAnswer } from '../data/mock.js'
+import { getAnswers, getQuestions } from '../api/forms.js'
 import { BackLink, Button, UnderTabs } from '../components/ui.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
 import SortableList from '../components/SortableList.jsx'
 import { shortAt } from '../lib/date.js'
-import { buildSections, isClosed } from '../lib/interview.js'
-import { InfoBar, QaComments, editMemo, removeMemo } from './DocEval.jsx'
+import { evalKey, sumMax } from '../lib/evaluation.js'
+import { isClosed, sectionsOf } from '../lib/interview.js'
+import InfoBar from '../components/InfoBar.jsx'
+import PeerList from '../components/PeerList.jsx'
+import QaComments from '../components/QaComments.jsx'
 
 export default function Questionnaire() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { state, update, toast } = useStore()
+  const { state, api, toast } = useStore()
   const [tab, setTab] = useState('지원서')
   const [draft, setDraft] = useState('')
   const a = state.applicants.find(x => x.id === id)
   const peers = state.applicants.filter(x => x.status.면접 && x.part === a?.part)
   if (!a) return <div className="empty">지원자를 찾을 수 없어요</div>
   const locked = isClosed(state, a) // 면접이 끝나면 공통·개인 질문지 모두 보기 전용
-  const sections = state.records[id]?.sections ?? buildSections(state, a)
+  const sections = sectionsOf(state, a)
   const list = state.personal[id] || []
   const budget = state.scoring.personal
-  const used = list.reduce((s, q) => s + (Number(q.max) || 0), 0)
+  const used = sumMax(list)
   const over = used > budget
-  const done = peers.filter(p => state.questionnaireSaved[p.id]).length
 
-  const setList = fn => update(s => { s.personal[id] ??= []; fn(s.personal[id]); s.questionnaireSaved[id] = false })
-  const cKey = tab === '지원서' ? id : `${id}_과제`
-  const addComment = (qid, text) => update(s => { s.docComments[cKey] ??= {}; (s.docComments[cKey][qid] ??= []).push({ id: 'c' + Date.now(), author: ME, time: '방금', text, replies: [] }) })
-  const addReply = (qid, cid, text) => update(s => { s.docComments[cKey][qid].find(c => c.id === cid).replies.push({ id: 'r' + Date.now(), author: ME, time: '방금', text }) })
-  const onEditMemo = (qid, cid, rid, text) => update(s => { editMemo(s.docComments[cKey][qid], cid, rid, text) })
-  const onDeleteMemo = (qid, cid, rid) => update(s => { removeMemo(s.docComments[cKey][qid], cid, rid) })
-  const add = () => { if (!draft.trim()) return; setList(l => l.push({ id: 'pq' + Date.now(), text: draft.trim(), max: 0, follow: [], tags: [] })); setDraft('') }
+  const memoStage = tab === '지원서' ? '서류' : '과제'
+  const memoKey = evalKey(id, memoStage)
+  const memoRef = questionId => ({ id, stage: memoStage, questionId })
+  const add = () => { if (!draft.trim()) return; api.questionnaires.add(id, draft.trim()); setDraft('') }
 
   return (
     <div className="page">
@@ -42,18 +41,13 @@ export default function Questionnaire() {
         <InfoBar items={[['이름', a.name], ['학번', a.studentId], ['학과', a.dept], ['면접 일시', a.interviewAt ? shortAt(a.interviewAt) : '—']]} />
       </div>
       <div className="body-row stretch eval-row">
-        <section className="panel list-panel">
-          <div className="list-title"><span className="b1 bd">지원자</span><span className="cap m c-subtle">{done}/{peers.length}명 완료</span></div>
-          <div className="list-divider" />
-          <div className="list-items">
-            {peers.map(p => <button key={p.id} className={`list-item ${p.id === id ? 'sel' : ''}`} onClick={() => nav(`/applicants/${p.id}/questionnaire`)}>{p.name}{state.questionnaireSaved[p.id] && <small>완료</small>}</button>)}
-          </div>
-        </section>
+        <PeerList people={peers} selectedId={id} isDone={p => state.questionnaireSaved[p.id]} onPick={pid => nav(`/applicants/${pid}/questionnaire`)} />
         <section className="panel fill col gap-32 main-panel">
           <UnderTabs tabs={['지원서', '과제']} value={tab} onChange={setTab} />
           {/* 서류·과제 평가와 같은 메모를 공유 */}
-          <QaComments key={cKey} questions={tab === '지원서' ? docQuestions : taskQuestions} answers={tab === '지원서' ? docAnswer : taskAnswer}
-            comments={state.docComments[cKey]} state={state} onAdd={addComment} onReply={addReply} onEdit={onEditMemo} onDelete={onDeleteMemo} />
+          <QaComments key={memoKey} questions={getQuestions(state, memoStage)} answers={getAnswers(id, memoStage)} comments={state.docComments[memoKey]}
+            onAdd={(qid, ...args) => api.docMemos.add(memoRef(qid), ...args)} onReply={(qid, ...args) => api.docMemos.reply(memoRef(qid), ...args)}
+            onEdit={(qid, ...args) => api.docMemos.edit(memoRef(qid), ...args)} onDelete={(qid, ...args) => api.docMemos.remove(memoRef(qid), ...args)} />
         </section>
         {locked ? (
           <section className="panel side-panel" style={{ gap: 24 }}>
@@ -68,10 +62,10 @@ export default function Questionnaire() {
         <section className="panel side-panel" style={{ gap: 12 }}>
           <div className="col gap-12">
             <SortableList items={list}
-              onMove={(a, b) => setList(l => { const [x] = l.splice(a, 1); l.splice(b, 0, x) })}
-              render={(q, i, d) => (
+              onMove={(from, to) => api.questionnaires.move(id, from, to)}
+              render={(q, _, d) => (
                 <QuestionCard q={q} over={over} handle={d.handle} dragging={d.dragging}
-                  onChange={n => setList(l => { l[i] = n })} onRemove={() => setList(l => { l.splice(i, 1) })} />
+                  onChange={n => api.questionnaires.update(id, n)} onRemove={() => api.questionnaires.remove(id, q.id)} />
               )} />
             <input className="input" value={draft} placeholder="질문을 입력하고 Enter로 추가" onChange={e => setDraft(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) add() }} />
@@ -79,10 +73,10 @@ export default function Questionnaire() {
           <div className="sticky-bottom col gap-12">
             <div className="row b2"><span className="fill m">개인 질문 배점</span><b className={over ? 'c-red' : 'c-violet'}>{used} / {budget}점</b></div>
             {over && <span className="cap c-red">배점이 {used - budget}점 넘었어요. 질문 배점을 줄여주세요.</span>}
-            <Button block variant="primary" disabled={over || list.length === 0} onClick={() => { update(s => { s.questionnaireSaved[id] = true }); toast('질문지를 저장했어요') }}>
+            <Button block variant="primary" disabled={over || list.length === 0} onClick={() => { api.questionnaires.save(id); toast('질문지를 저장했어요') }}>
               {state.questionnaireSaved[id] ? '저장됨 · 질문지 저장' : '질문지 저장'}
             </Button>
-            <Button block variant="subprimary" disabled={over || list.length === 0} onClick={() => { update(s => { s.questionnaireSaved[id] = true }); toast('질문지를 저장했어요'); nav(`/applicants/${id}/interview`) }}>저장하고 면접 진행</Button>
+            <Button block variant="subprimary" disabled={over || list.length === 0} onClick={() => { api.questionnaires.save(id); toast('질문지를 저장했어요'); nav(`/applicants/${id}/interview`) }}>저장하고 면접 진행</Button>
           </div>
         </section>
         )}

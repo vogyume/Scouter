@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, Trash2, X } from 'lucide-react'
 import { useStore } from '../store.jsx'
-import { STAGES } from '../data/mock.js'
+import { STAGES } from '../constants/recruiting.js'
+import { newId } from '../lib/list.js'
 import { Badge, Button, ChipTabs, IconButton, Segmented, Switch } from '../components/ui.jsx'
 
 const SECS = [['target', '1. 타겟'], ['jd', '2. JD'], ['stages', '3. 전형 구성'], ['items', '4. 전형별 평가항목 · 질문'], ['sheet', '5. 평가표']]
@@ -12,7 +13,7 @@ function Field({ label, value, onChange }) {
 }
 
 export default function Design() {
-  const { state, update, toast } = useStore()
+  const { state, api, toast } = useStore()
   const d = state.design
   const [sp] = useSearchParams()
   const [active, setActive] = useState('target')
@@ -21,7 +22,7 @@ export default function Design() {
   const refs = useRef({})
   const dirty = JSON.stringify(d) !== JSON.stringify(state.savedDesign)
 
-  const set = fn => update(s => fn(s.design))
+  const set = api.design.edit
   const go = id => refs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   useEffect(() => { const s = sp.get('sec'); if (s) setTimeout(() => go(s), 50) }, [sp])
@@ -31,13 +32,8 @@ export default function Design() {
     return () => io.disconnect()
   }, [])
 
-  const save = () => {
-    const now = new Date()
-    const label = `${now.getMonth() + 1}월 ${now.getDate()}일(${'일월화수목금토'[now.getDay()]}) ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-    update(s => { s.design.version += 1; s.design.savedAt = label; s.savedDesign = structuredClone(s.design) })
-    toast('평가 설계를 저장했어요')
-  }
-  const revert = () => { update(s => { s.design = structuredClone(s.savedDesign) }); toast('마지막 저장 상태로 되돌렸어요') }
+  const save = () => { api.design.save(); toast('평가 설계를 저장했어요') }
+  const revert = () => { api.design.revert(); toast('마지막 저장 상태로 되돌렸어요') }
 
   const items = d.items[stage] || []
   const enabledStages = STAGES.filter(s => d.stages[s])
@@ -121,7 +117,7 @@ export default function Design() {
                 {items.length === 0 && <div className="empty">평가항목이 없어요. 오른쪽 위 [평가항목 추가]로 만들어 보세요.</div>}
               </div>
             </>
-          ), <Button size="sm" onClick={() => set(x => { x.items[stage].push({ id: 'i' + Date.now(), name: '', criteria: '', questions: [] }) })}><Plus size={14} />평가항목 추가</Button>)}
+          ), <Button size="sm" onClick={() => set(x => { x.items[stage].push({ id: newId('i'), name: '', criteria: '', questions: [] }) })}><Plus size={14} />평가항목 추가</Button>)}
           {sec('sheet', '5. 평가표', (
             <div className="col gap-24">
               <div className="field"><span className="label">점수 척도</span>

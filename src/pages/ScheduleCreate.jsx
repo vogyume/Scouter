@@ -2,16 +2,14 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Check, Sparkles } from 'lucide-react'
 import { useStore } from '../store.jsx'
-import { CURRENT_SEMESTER, INTERVIEW_MINS } from '../data/mock.js'
-import { addDays, addMins, koDay, weekStart } from '../lib/date.js'
+import { addDays, koDay, weekStart } from '../lib/date.js'
 import { isClosed } from '../lib/interview.js'
+import { autoAssign, isBusy, toEvent } from '../lib/schedule.js'
 import { BackLink, Button, Segmented, Select } from '../components/ui.jsx'
-import { CalNav, WeekGrid, toEvent } from './Schedules.jsx'
-
-const overlaps = (x, y) => x < addMins(y, INTERVIEW_MINS) && y < addMins(x, INTERVIEW_MINS)
+import { CalNav, WeekGrid } from '../components/Calendar.jsx'
 
 export default function ScheduleCreate() {
-  const { state, update, toast } = useStore()
+  const { state, api, session, toast } = useStore()
   const [sp] = useSearchParams()
   const open = state.applicants.filter(a => a.status.면접 && !isClosed(state, a)) // 면접이 끝난 지원자는 일정을 바꿀 수 없다
   const target = open.find(a => a.id === sp.get('applicant'))
@@ -35,30 +33,22 @@ export default function ScheduleCreate() {
     if (m === '희망' && hopes.length && !hopes.some(h => new Date(h) >= start && new Date(h) < end)) setStart(weekStart(new Date(hopes[0]))) // 희망 시간이 있는 주로 이동
   }
   const all = state.applicants.filter(a => a.status.면접).map(a => ({ ...toEvent(a), ...(isClosed(state, a) ? {} : infoOf(a)) })).filter(e => e.at)
-  const busy = (at, id, list = all) => list.some(e => e.id !== id && e.part === part && overlaps(e.at, at)) // 같은 파트는 면접관이 겹친다
   const put = (id, v) => setDraft(d => ({ ...d, [id]: { ...infoOf(open.find(a => a.id === id)), ...v } }))
   const place = at => {
     if (!cur) return
-    if (busy(at, sel)) return toast('같은 파트의 다른 면접과 시간이 겹쳐요')
+    if (isBusy(all, part, at, sel)) return toast('같은 파트의 다른 면접과 시간이 겹쳐요')
     put(sel, { at })
   }
   const auto = () => {
-    const taken = [...all], add = {}
-    people.filter(a => !infoOf(a).at).forEach(a => {
-      const at = (state.hopes[a.id] || []).find(h => !busy(h, a.id, taken))
-      if (at) { add[a.id] = { ...infoOf(a), at }; taken.push({ id: a.id, part, at }) }
-    })
+    const found = autoAssign(people.filter(a => !infoOf(a).at), all, state.hopes, part)
+    const add = Object.fromEntries(Object.entries(found).map(([id, at]) => [id, { ...infoOf(open.find(a => a.id === id)), at }]))
     const n = Object.keys(add).length
     if (n) { setDraft(d => ({ ...d, ...add })); setStart(weekStart(new Date((add[sel] ?? Object.values(add)[0]).at))) }
     toast(n ? `희망 시간에 맞춰 ${n}명의 일정을 넣었어요. 저장하면 반영돼요` : '새로 넣을 수 있는 일정이 없어요')
   }
   const dirty = Object.entries(draft).some(([id, v]) => { const a = open.find(x => x.id === id); return a && ((a.interviewAt ?? null) !== v.at || (a.interviewPlace ?? '') !== v.place.trim()) })
   const save = () => {
-    update(s => Object.entries(draft).forEach(([id, v]) => {
-      const a = s.applicants.find(x => x.id === id)
-      if (v.at) a.interviewAt = v.at; else delete a.interviewAt
-      if (v.place.trim()) a.interviewPlace = v.place.trim(); else delete a.interviewPlace
-    }))
+    api.schedules.save(draft)
     setDraft({}); toast('면접 일정을 저장했어요')
   }
 
@@ -71,7 +61,7 @@ export default function ScheduleCreate() {
       </div>
       <div className="body-row sched-row">
         <div className="sched-side">
-          <div className="field"><span className="label">현재 학기</span><span className="h7">20{CURRENT_SEMESTER}</span></div>
+          <div className="field"><span className="label">현재 학기</span><span className="h7">20{session.semester}</span></div>
           <div className="field"><span className="label">파트</span>
             {parts.length > 1 ? <Select label="파트" value={part} options={parts} onChange={p => { setPart(p); pick(open.find(a => a.part === p).id) }} /> : <span className="h7">{part ?? '—'}</span>}</div>
           <div className="field"><span className="label">지원자 선택</span>
