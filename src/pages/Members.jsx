@@ -1,6 +1,6 @@
-import { useStore } from '../store.jsx'
+import { useStore } from '../store/useStore.js'
 import PageTitle from '../components/PageTitle.jsx'
-import { Badge } from '../components/ui.jsx'
+import { Badge } from '../components/ui/index.js'
 
 export default function Members() {
   const { state, session } = useStore()

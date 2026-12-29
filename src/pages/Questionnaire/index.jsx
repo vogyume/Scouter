@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import InfoBar from '../../components/InfoBar.jsx'
 import PeerList from '../../components/PeerList.jsx'
 import QaComments from '../../components/QaComments.jsx'
-import { BackLink, UnderTabs } from '../../components/ui.jsx'
+import { BackLink, UnderTabs } from '../../components/ui/index.js'
 import { getAnswers, getQuestions } from '../../api/forms.js'
 import { shortAt } from '../../lib/date.js'
 import { evalKey } from '../../lib/evaluation.js'
@@ -52,7 +52,7 @@ export default function Questionnaire() {
           onPick={personId => navigate(`/applicants/${personId}/questionnaire`)}
         />
         <section className="panel fill col gap-32 main-panel">
-          <UnderTabs tabs={Object.keys(MEMO_STAGES)} value={tab} onChange={setTab} />
+          <UnderTabs label="지원자가 낸 자료" tabs={Object.keys(MEMO_STAGES)} value={tab} onChange={setTab} />
           {/* 서류·과제 평가와 메모를 공유한다 */}
           <QaComments
             key={memoKey}

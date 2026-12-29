@@ -3,6 +3,8 @@ export const DOW = ['일', '월', '화', '수', '목', '금', '토']
 const pad = n => String(n).padStart(2, '0')
 export const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 export const toISO = d => `${dayKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+export const todayKey = () => dayKey(new Date())
+export const nowISO = () => toISO(new Date())
 export const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 export const weekStart = d => addDays(d, -d.getDay())
 export const addMins = (iso, m) => {

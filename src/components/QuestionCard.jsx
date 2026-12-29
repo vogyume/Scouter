@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GripVertical, X } from 'lucide-react'
-import { ScoreInput } from './ui.jsx'
+import { ScoreInput } from './ui/index.js'
 
 // 면접 질문 카드 (질문·배점·요구조건)
 export default function QuestionCard({ question, onChange, onRemove, over, handle, dragging, readOnly }) {

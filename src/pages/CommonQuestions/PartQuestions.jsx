@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
-import { useStore } from '../../store.jsx'
-import { Button } from '../../components/ui.jsx'
+import { useStore } from '../../store/useStore.js'
+import { Button } from '../../components/ui/index.js'
 import QuestionCard from '../../components/QuestionCard.jsx'
 import SortableList from '../../components/SortableList.jsx'
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronUp, ChevronsLeft, ChevronsRight, Sun } from 'lucide-react'
-import { useStore } from '../store.jsx'
+import { useStore } from '../store/useStore.js'
 
 // Figma SNB 아이콘
 const ICONS = {
@@ -110,7 +110,11 @@ export default function SNB() {
   const narrow = useMedia('(max-width: 1439px)')
   const mobile = useMedia('(max-width: 767px)')
   const [pref, setPref] = useState(null)
-  useEffect(() => setPref(null), [narrow])
+  const [prevNarrow, setPrevNarrow] = useState(narrow)
+  if (narrow !== prevNarrow) {
+    setPrevNarrow(narrow)
+    setPref(null) // 폭이 바뀌면 직접 여닫은 상태를 잊는다
+  }
   const open = mobile ? false : (pref ?? !narrow)
   const setOpen = v => setPref(v)
   const [mailOpen, setMailOpen] = useState(true)

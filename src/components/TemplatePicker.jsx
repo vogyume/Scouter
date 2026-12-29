@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../store.jsx'
-import { Modal } from './ui.jsx'
+import { useStore } from '../store/useStore.js'
+import { Modal } from './ui/index.js'
 
 // 메일 작성 전 템플릿 선택 창
 export default function TemplatePicker({ onClose }) {

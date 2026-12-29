@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { useStore } from '../store.jsx'
+import { useStore } from '../store/useStore.js'
 import { memberName } from '../lib/members.js'
 
 // 면접관 채팅

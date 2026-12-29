@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
-import { BackLink, Button } from '../../components/ui.jsx'
+import { BackLink, Button } from '../../components/ui/index.js'
 import MailEditor from '../../components/MailEditor.jsx'
 import VarPanel from '../../components/VarPanel.jsx'
 import { hm, monthDay } from '../../lib/date.js'
-import { AUTO_VARS, SCHEDULE_VARS, customVarsOf, fillText, usesVar, varValue } from '../../lib/mailVars.js'
+import { memberName } from '../../lib/members.js'
 import MailText from './MailText.jsx'
 import Recipients from './Recipients.jsx'
 import ReserveModal from './ReserveModal.jsx'
@@ -15,92 +15,46 @@ import TemplateSelect from './TemplateSelect.jsx'
 import Toolbar from './Toolbar.jsx'
 import VarChips from './VarChips.jsx'
 import VarFill from './VarFill.jsx'
+import { useMailDraft } from './useMailDraft.js'
 
 const NEED_SCHEDULE = '면접 일정 및 장소를 먼저 등록해 주세요.'
 
 // mode: send(메일 작성) | template(템플릿 작성)
 export default function MailCompose({ mode }) {
   const isTemplate = mode === 'template'
-  const { state, api, toast } = useStore()
+  const { state, session, toast } = useStore()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const editing = state.templates.find(t => t.id === searchParams.get('id'))
-  const initial = editing || (isTemplate ? null : state.templates.find(t => t.id === searchParams.get('tpl')))
-  const [templateId, setTemplateId] = useState(initial?.id ?? '')
-  const template = state.templates.find(t => t.id === templateId)
-  const [name, setName] = useState(editing ? editing.name : template && isTemplate ? `${template.name} (복사본)` : '')
-  const [subject, setSubject] = useState(template?.subject ?? '')
-  const [body, setBody] = useState(template?.body ?? '')
-  const [to, setTo] = useState(() =>
-    (searchParams.get('to')?.split(',') ?? ['a1', 'a2']).filter(id => state.applicants.some(a => a.id === id)),
-  )
-  const [bcc, setBcc] = useState(['m2', 'm3', 'm4', 'm5', 'm6'])
+  const mail = useMailDraft(isTemplate)
+  const { subject, body, to, people, vars, customs, missing, scheduleMissing, ready, valueOf } = mail
   const [view, setView] = useState('편집')
-  const [values, setValues] = useState({}) // 공통은 { 변수: 값 }, 지원자마다 다르면 { 변수: { 지원자: 값 } }
-  const [customs, setCustoms] = useState(() => customVarsOf(initial))
-  const [reserving, setReserving] = useState(false)
-  const [pending, setPending] = useState(null)
   const [slashOpen, setSlashOpen] = useState(false)
+  const [reserving, setReserving] = useState(false)
   const bodyRef = useRef()
   const subjectRef = useRef()
   const targetRef = useRef('body') // 변수를 넣을 편집기 (마지막으로 누른 곳)
-  const vars = useMemo(() => [...AUTO_VARS, ...customs], [customs])
-  const people = to.map(id => state.applicants.find(a => a.id === id)).filter(Boolean)
+  const viewing = people.find(a => a.id === view) // 미리보기 중인 사람이 받는사람에서 빠지면 편집으로 돌아간다
 
-  const applyTemplate = id => {
-    const next = state.templates.find(t => t.id === id)
-    setTemplateId(id)
-    setSubject(next?.subject ?? '')
-    setBody(next?.body ?? '')
-    setCustoms(customVarsOf(next))
-    setPending(null)
-    if (isTemplate && !editing) setName(next ? `${next.name} (복사본)` : '')
-  }
-  const pickTemplate = id => {
-    if (body.trim() && body !== template?.body) setPending(id)
-    else applyTemplate(id)
-  }
-
-  const valueOf = (variable, applicant) => varValue(variable, applicant, values, state.members)
-  const isUsed = v => usesVar(subject, v.name) || usesVar(body, v.name)
-  const isEmpty = v => (v.per ? people.some(a => !valueOf(v, a)) : !valueOf(v))
-  const missing = customs.filter(v => isUsed(v) && isEmpty(v))
-  const scheduleMissing = !isTemplate && vars.some(v => SCHEDULE_VARS.includes(v.name) && isUsed(v) && isEmpty(v))
   useEffect(() => {
     if (scheduleMissing) toast(NEED_SCHEDULE)
   }, [scheduleMissing, toast])
+
   const insert = variable => {
-    if (!isTemplate && SCHEDULE_VARS.includes(variable.name) && isEmpty(variable)) return toast(NEED_SCHEDULE)
+    if (mail.lacksSchedule(variable)) return toast(NEED_SCHEDULE)
     const editorRef = targetRef.current === 'subject' ? subjectRef : bodyRef
     editorRef.current?.insertVar(variable)
   }
-
-  const addVar = variable => setCustoms(prev => [...prev, variable])
-  const setValue = (varName, value, applicantId) =>
-    setValues(prev => ({ ...prev, [varName]: applicantId ? { ...prev[varName], [applicantId]: value } : value }))
-
   const saveTemplate = () => {
-    const templateName = isTemplate ? name.trim() : `${subject.trim() || '제목 없음'} 템플릿`
-    api.templates.save(editing?.id, { name: templateName, subject, body, vars: customs })
+    mail.saveTemplate()
     toast(isTemplate ? '템플릿을 저장했어요' : '쓴 메일을 템플릿으로 저장했어요')
     if (isTemplate) navigate('/mail/templates')
   }
   // at이 있으면 예약
   const send = at => {
-    api.mails.send(
-      people.map(a => ({
-        name: a.name,
-        subject: fillText(subject, vars, v => valueOf(v, a)),
-        body: fillText(body, vars, v => valueOf(v, a)),
-      })),
-      at,
-    )
+    mail.send(at)
     const result = at ? `${monthDay(at)} ${hm(at)}에 보내도록 예약했어요` : '메일을 보냈어요'
     toast(`${to.length}명에게 ${result}`)
     navigate('/mail/sent')
   }
-  const ready = to.length > 0 && subject.trim() && body.trim() && !missing.length && !scheduleMissing
-  const viewing = people.find(a => a.id === view) // 미리보기 중인 사람이 받는사람에서 빠지면 편집으로 돌아간다
 
   return (
     <div className="page mail-page">
@@ -111,7 +65,7 @@ export default function MailCompose({ mode }) {
         </BackLink>
         <span className="spacer" />
         {isTemplate ? (
-          <Button variant="primary" disabled={!name.trim() || !subject.trim()} onClick={saveTemplate}>
+          <Button variant="primary" disabled={!mail.name.trim() || !subject.trim()} onClick={saveTemplate}>
             템플릿 저장
           </Button>
         ) : (
@@ -124,7 +78,10 @@ export default function MailCompose({ mode }) {
             <Button onClick={saveTemplate} disabled={!subject.trim()}>
               템플릿으로 저장
             </Button>
-            <Button onClick={() => toast('멤버1(나)에게 테스트 메일을 보냈어요')} disabled={!ready}>
+            <Button
+              onClick={() => toast(`${memberName(state.members, session.me)}(나)에게 테스트 메일을 보냈어요`)}
+              disabled={!ready}
+            >
               테스트 발송
             </Button>
             <Button disabled={!ready} onClick={() => setReserving(true)}>
@@ -142,20 +99,20 @@ export default function MailCompose({ mode }) {
             <span className="label">{isTemplate ? '복사해서 시작' : '템플릿'}</span>
             <div className="fill">
               <TemplateSelect
-                value={templateId}
-                templates={state.templates.filter(t => t.id !== editing?.id)}
+                value={mail.templateId}
+                templates={mail.templates}
                 isTemplate={isTemplate}
-                onChange={pickTemplate}
+                onChange={mail.pickTemplate}
               />
             </div>
           </div>
-          {pending != null && (
+          {mail.pending && (
             <div className="row gap-8 b2 mail-notice">
               <span className="fill">쓰던 내용을 고른 템플릿으로 바꿀까요?</span>
-              <Button size="sm" variant="primary" onClick={() => applyTemplate(pending)}>
+              <Button size="sm" variant="primary" onClick={mail.confirmTemplate}>
                 바꾸기
               </Button>
-              <Button size="sm" variant="transparent" onClick={() => setPending(null)}>
+              <Button size="sm" variant="transparent" onClick={mail.cancelTemplate}>
                 그대로 두기
               </Button>
             </div>
@@ -167,12 +124,12 @@ export default function MailCompose({ mode }) {
                 className="b2 m fill mail-name"
                 aria-label="템플릿 이름"
                 placeholder="템플릿 이름을 입력하세요"
-                value={name}
-                onChange={e => setName(e.target.value)}
+                value={mail.name}
+                onChange={e => mail.setName(e.target.value)}
               />
             </div>
           ) : (
-            <Recipients to={to} onTo={setTo} bcc={bcc} onBcc={setBcc} />
+            <Recipients to={to} onTo={mail.setTo} bcc={mail.bcc} onBcc={mail.setBcc} />
           )}
           <div className="editor-row">
             {viewing ? (
@@ -185,7 +142,7 @@ export default function MailCompose({ mode }) {
                 ref={subjectRef}
                 label="메일 제목"
                 value={subject}
-                onChange={setSubject}
+                onChange={mail.setSubject}
                 vars={vars}
                 placeholder="제목을 입력하세요"
                 onFocus={() => {
@@ -224,7 +181,7 @@ export default function MailCompose({ mode }) {
                   targetRef.current = 'body'
                 }}
                 value={body}
-                onChange={setBody}
+                onChange={mail.setBody}
                 vars={vars}
                 placeholder="본문을 입력하세요"
                 onSlash={() => setSlashOpen(true)}
@@ -264,7 +221,7 @@ export default function MailCompose({ mode }) {
 
         <section className="panel side-panel gap-16">
           {isTemplate ? (
-            <VarPanel customs={customs} onInsert={insert} onAdd={addVar} />
+            <VarPanel customs={customs} onInsert={insert} onAdd={mail.addVar} />
           ) : (
             <VarFill
               vars={vars}
@@ -272,9 +229,9 @@ export default function MailCompose({ mode }) {
               missing={missing}
               people={people}
               members={state.members}
-              values={values}
-              onChange={setValue}
-              onAdd={addVar}
+              values={mail.values}
+              onChange={mail.setValue}
+              onAdd={mail.addVar}
             />
           )}
         </section>

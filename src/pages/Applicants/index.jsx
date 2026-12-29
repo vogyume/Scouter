@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ListChecks } from 'lucide-react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import { getPastApplicants } from '../../api/applicants.js'
 import { PARTS, STAGES, STATUS_OPTS } from '../../constants/recruiting.js'
 import { filterApplicants } from '../../lib/applicants.js'
-import { Button, ChipTabs, HeaderFilter, Pager, SearchField } from '../../components/ui.jsx'
+import { Button, ChipTabs, HeaderFilter, Pager, SearchField } from '../../components/ui/index.js'
 import ApplicantRow from './ApplicantRow.jsx'
 import QuestionSetting from './QuestionSetting.jsx'
 
@@ -56,7 +56,7 @@ export default function Applicants() {
         <PageTitle title="지원자" />
       </div>
       <div className="col gap-20 applicant-list">
-        <ChipTabs tabs={STAGES} value={stage} onChange={changeStage} />
+        <ChipTabs label="전형" tabs={STAGES} value={stage} onChange={changeStage} />
         <section className="panel table-panel">
           <div className="search-row">
             <SearchField value={name} onChange={withReset(setName)} />

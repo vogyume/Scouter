@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { getAnswers, getQuestions } from '../../api/forms.js'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/index.js'
 import Timeline from './Timeline.jsx'
 
 // 면접 질문지 ↔ 지원서

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { memberName } from '../../lib/members.js'
 import { memoCount } from '../../lib/memo.js'
-import { Button, Select } from '../../components/ui.jsx'
+import { Button, Select } from '../../components/ui/index.js'
 import Comments from '../../components/Comments.jsx'
 
 // 현재 질문, 질문자, 메모

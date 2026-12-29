@@ -1,7 +1,8 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { memberName } from '../../lib/members.js'
-import { Badge, resultColor } from '../../components/ui.jsx'
+import { Badge } from '../../components/ui/index.js'
+import { resultColor } from '../../lib/evaluation.js'
 
 export default function PeerEvals({ peers, question, open, onToggle }) {
   const { state } = useStore()

@@ -1,8 +1,8 @@
 import { Fragment, useState } from 'react'
 import { PenLine } from 'lucide-react'
-import { useStore } from '../store.jsx'
+import { useStore } from '../store/useStore.js'
 import PageTitle from '../components/PageTitle.jsx'
-import { Badge, Button, ChipTabs, SearchField } from '../components/ui.jsx'
+import { Badge, Button, ChipTabs, SearchField } from '../components/ui/index.js'
 import TemplatePicker from '../components/TemplatePicker.jsx'
 
 const TABS = ['전체', '예약', '발송', '실패']
@@ -23,7 +23,7 @@ export default function MailList() {
       <div className="page-header">
         <PageTitle title="발송" />
       </div>
-      <ChipTabs tabs={TABS} value={tab} onChange={setTab} />
+      <ChipTabs label="메일 상태" tabs={TABS} value={tab} onChange={setTab} />
       <section className="panel pad-24">
         <div className="row gap-8 list-tools">
           <SearchField value={query} onChange={setQuery} placeholder="제목으로 검색" />

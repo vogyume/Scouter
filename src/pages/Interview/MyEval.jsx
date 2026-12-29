@@ -1,6 +1,6 @@
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { overMaxQuestion, sumScores } from '../../lib/evaluation.js'
-import { Button, ScoreInput, Select } from '../../components/ui.jsx'
+import { Button, ScoreInput, Select } from '../../components/ui/index.js'
 
 // 점수는 현재 질문에 매긴다
 export default function MyEval({ applicantId, questions, question, mine }) {

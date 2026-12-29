@@ -1,12 +1,16 @@
 import { newId } from '../lib/list.js'
-import { dayKey, toISO } from '../lib/date.js'
+import { nowISO, todayKey } from '../lib/date.js'
+import * as mock from '../data/mock.js'
+
+// 메일 작성 화면을 열면 미리 들어가 있는 예시 받는 사람 { to, bcc }
+export const getDefaultRecipients = () => mock.defaultRecipients
 
 // /mail-templates
 export const templatesApi = update => ({
   // id가 있으면 수정, 없으면 생성
   save: (id, template) =>
     update(state => {
-      const next = { ...template, updatedAt: dayKey(new Date()) }
+      const next = { ...template, updatedAt: todayKey() }
       if (id)
         Object.assign(
           state.templates.find(t => t.id === id),
@@ -30,7 +34,7 @@ export const mailsApi = update => ({
         subject: mails[0].subject,
         to: mails.map(m => m.name),
         status: at ? '예약' : '발송',
-        at: (at || toISO(new Date())).replace('T', ' '),
+        at: (at || nowISO()).replace('T', ' '),
         body: mails[0].body,
         mails,
       })

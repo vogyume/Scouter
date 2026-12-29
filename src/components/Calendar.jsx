@@ -1,6 +1,6 @@
 import { CalendarCheck, ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import { INTERVIEW_MINS, PART_COLORS } from '../constants/recruiting.js'
-import { DOW, addDays, dayKey, hm, koDay, koHour, koRange, weekStart } from '../lib/date.js'
+import { DOW, addDays, dayKey, hm, koDay, koHour, koRange, todayKey, weekStart } from '../lib/date.js'
 import { minutesOf, withLanes } from '../lib/schedule.js'
 
 // 08시 ~ 23시, 한 시간 64px
@@ -47,7 +47,7 @@ function EventInfo({ ev: event, day, up, hint }) {
 // 주별 시간표. onPick이 있으면 빈칸을 선택할 수 있다
 export function WeekGrid({ start, events, hopes = [], hopeOnly, onPick, onEvent }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
-  const today = dayKey(new Date())
+  const today = todayKey()
   const top = mins => (mins / 60 - FROM) * HOUR
   return (
     <div className="week-scroll">
@@ -125,7 +125,7 @@ export function MonthGrid({ month, events }) {
   const first = weekStart(month)
   const last = new Date(month.getFullYear(), month.getMonth() + 1, 0)
   const weeks = Math.ceil((month.getDay() + last.getDate()) / 7)
-  const today = dayKey(new Date())
+  const today = todayKey()
   return (
     <div className="week-scroll">
       <div className="month">

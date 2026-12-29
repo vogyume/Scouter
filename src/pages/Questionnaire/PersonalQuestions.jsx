@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { sumMax } from '../../lib/evaluation.js'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/index.js'
 import QuestionCard from '../../components/QuestionCard.jsx'
 import SortableList from '../../components/SortableList.jsx'
 

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import InfoBar from '../../components/InfoBar.jsx'
-import { BackLink } from '../../components/ui.jsx'
+import { BackLink } from '../../components/ui/index.js'
 import { MIN_CULTURE } from '../../constants/recruiting.js'
 import { sumMax } from '../../lib/evaluation.js'
 import { isClosed } from '../../lib/interview.js'
@@ -58,6 +58,7 @@ export default function CommonQuestions() {
               <button
                 key={s.key}
                 className={`list-item ${s.key === selectedKey ? 'sel' : ''}`}
+                aria-current={s.key === selectedKey || undefined}
                 onClick={() => setSelectedKey(s.key)}
               >
                 {s.name}

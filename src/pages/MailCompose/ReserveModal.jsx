@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { dayKey, toISO } from '../../lib/date.js'
-import { Button, Modal } from '../../components/ui.jsx'
+import { nowISO, todayKey } from '../../lib/date.js'
+import { Button, Modal } from '../../components/ui/index.js'
 import TimePicker from '../../components/TimePicker.jsx'
 
 export default function ReserveModal({ count, onClose, onReserve }) {
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const at = date && time ? `${date}T${time}` : ''
-  const past = at && at <= toISO(new Date())
+  const past = at && at <= nowISO()
   return (
     <Modal
       title="예약 발송"
@@ -26,13 +26,7 @@ export default function ReserveModal({ count, onClose, onReserve }) {
       <div className="row gap-8 items-start">
         <label className="field fill">
           <span className="label">날짜</span>
-          <input
-            className="input"
-            type="date"
-            min={dayKey(new Date())}
-            value={date}
-            onChange={e => setDate(e.target.value)}
-          />
+          <input className="input" type="date" min={todayKey()} value={date} onChange={e => setDate(e.target.value)} />
         </label>
         <div className="field fill">
           <span className="label">시간</span>

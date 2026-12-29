@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Calendar, Clock, Link2, MapPin, Plus, Type, User } from 'lucide-react'
 import { AUTO_VARS, VAR_TYPES } from '../lib/mailVars.js'
-import { Button, Switch } from './ui.jsx'
+import { Button, Switch } from './ui/index.js'
 
 const ICONS = { 사람: User, 날짜: Calendar, 시간: Clock, 링크: Link2, 텍스트: Type, 장소: MapPin }
 

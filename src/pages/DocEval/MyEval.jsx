@@ -1,6 +1,6 @@
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { canSubmitDocEval, sumByQuestions } from '../../lib/evaluation.js'
-import { Badge, Button, ScoreInput, Select } from '../../components/ui.jsx'
+import { Badge, Button, ScoreInput, Select } from '../../components/ui/index.js'
 
 export default function MyEval({ applicantId, stage, questions, mine }) {
   const { api, toast } = useStore()

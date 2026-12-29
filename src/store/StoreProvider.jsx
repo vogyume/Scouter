@@ -1,15 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { createApi } from './api/index.js'
-import { initialState } from './api/initialState.js'
-import { session } from './api/session.js'
-import { clearState, loadState, saveState } from './api/storage.js'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createApi } from '../api/index.js'
+import { initialState } from '../api/initialState.js'
+import { session } from '../api/session.js'
+import { clearState, loadState, saveState } from '../api/storage.js'
+import Toast from '../components/Toast.jsx'
+import { StoreContext } from './useStore.js'
+import { useToast } from './useToast.js'
 
-const StoreContext = createContext(null)
-
-export function StoreProvider({ children }) {
+export default function StoreProvider({ children }) {
   const [state, setState] = useState(loadState)
-  const [toastMsg, setToastMsg] = useState('')
-  const timer = useRef()
+  const [message, toast] = useToast()
 
   // 상태 변경은 api를 통해서만 한다
   const api = useMemo(
@@ -24,12 +24,6 @@ export function StoreProvider({ children }) {
     [],
   )
 
-  const toast = useCallback(msg => {
-    setToastMsg(msg)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setToastMsg(''), 2200)
-  }, [])
-
   useEffect(() => {
     if (!saveState(state)) toast('브라우저에 저장하지 못했어요. 새로고침하면 바꾼 내용이 사라져요')
   }, [state, toast])
@@ -43,9 +37,7 @@ export function StoreProvider({ children }) {
   return (
     <StoreContext.Provider value={{ state, api, session, toast, reset }}>
       {children}
-      {toastMsg && <div className="toast">{toastMsg}</div>}
+      <Toast message={message} />
     </StoreContext.Provider>
   )
 }
-
-export const useStore = () => useContext(StoreContext)

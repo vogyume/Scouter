@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Clock } from 'lucide-react'
 import { useClickOutside } from './hooks.js'
-import { Button } from './ui.jsx'
+import { Button } from './ui/index.js'
 
 const pad = n => String(n).padStart(2, '0')
 const isValid = (v, max) => /^\d{1,2}$/.test(v) && Number(v) <= max
@@ -51,9 +51,13 @@ export default function TimePicker({ value, onChange, label }) {
   const ref = useRef()
   useClickOutside(ref, () => setDraft(null))
   const valid = draft && isValid(draft[0], 23) && isValid(draft[1], 59)
+  const close = () => {
+    if (ref.current.querySelector(':focus-visible')) ref.current.querySelector('.select-btn').focus()
+    setDraft(null)
+  }
   const confirm = () => {
     onChange(`${pad(draft[0])}:${pad(draft[1])}`)
-    setDraft(null)
+    close()
   }
   return (
     <div
@@ -62,7 +66,7 @@ export default function TimePicker({ value, onChange, label }) {
       onKeyDown={e => {
         if (e.key === 'Escape' && draft) {
           e.stopPropagation()
-          setDraft(null)
+          close()
         }
         if (e.key === 'Enter' && valid && e.target.tagName === 'INPUT') {
           e.preventDefault()

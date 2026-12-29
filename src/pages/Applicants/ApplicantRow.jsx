@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { TASK_READY } from '../../constants/recruiting.js'
 import { actionVariant, rowAction, statusOf } from '../../lib/applicants.js'
 import { shortAt } from '../../lib/date.js'
 import { isClosed, isDecided } from '../../lib/interview.js'
-import { Button, StatusDot } from '../../components/ui.jsx'
+import { Button, StatusDot } from '../../components/ui/index.js'
 
 function ScheduleCell({ applicant, canSchedule }) {
   const navigate = useNavigate()

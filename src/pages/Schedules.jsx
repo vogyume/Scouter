@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import { useStore } from '../store.jsx'
+import { useStore } from '../store/useStore.js'
 import PageTitle from '../components/PageTitle.jsx'
 import { PART_COLORS } from '../constants/recruiting.js'
 import { addDays, koDay, startOfDay, weekStart } from '../lib/date.js'
 import { toEvent } from '../lib/schedule.js'
-import { Button, Segmented } from '../components/ui.jsx'
+import { Button, Segmented } from '../components/ui/index.js'
 import { CalNav, MonthGrid, WeekGrid } from '../components/Calendar.jsx'
 
 export default function Schedules() {
@@ -39,7 +39,12 @@ export default function Schedules() {
             onMove={move}
           />
           <span className="spacer" />
-          <Segmented value={view} onChange={setView} options={['월별', '주별'].map(v => ({ value: v, label: v }))} />
+          <Segmented
+            label="달력 보기"
+            value={view}
+            onChange={setView}
+            options={['월별', '주별'].map(v => ({ value: v, label: v }))}
+          />
         </div>
         <div className="cal-legend">
           {Object.entries(PART_COLORS).map(([part, color]) => (

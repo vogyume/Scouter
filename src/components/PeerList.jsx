@@ -14,6 +14,7 @@ export default function PeerList({ people, selectedId, isDone, onPick }) {
           <button
             key={person.id}
             className={`list-item ${person.id === selectedId ? 'sel' : ''}`}
+            aria-current={person.id === selectedId || undefined}
             onClick={() => onPick(person.id)}
           >
             {person.name}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { VAR_TYPES } from '../../lib/mailVars.js'
-import { Button, Chip } from '../../components/ui.jsx'
+import { Button, Chip } from '../../components/ui/index.js'
 import TimePicker from '../../components/TimePicker.jsx'
 import { VarCreate } from '../../components/VarPanel.jsx'
 import AddPicker from './AddPicker.jsx'

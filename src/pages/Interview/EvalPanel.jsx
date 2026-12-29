@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { EVAL_TABS } from '../../constants/recruiting.js'
 import { average, emptyInterviewEval, sumScores } from '../../lib/evaluation.js'
 import { isDecided } from '../../lib/interview.js'
-import { UnderTabs } from '../../components/ui.jsx'
+import { UnderTabs } from '../../components/ui/index.js'
 import DecisionPanel from '../../components/DecisionPanel.jsx'
 import MyEval from './MyEval.jsx'
 import PeerEvals from './PeerEvals.jsx'
@@ -27,6 +27,7 @@ export default function EvalPanel({ applicant, record, questions, question }) {
   return (
     <>
       <UnderTabs
+        label="평가"
         tabs={EVAL_TABS}
         value={view}
         onChange={setTab}

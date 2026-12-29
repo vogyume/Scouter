@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { memberName } from '../../lib/members.js'
-import { Badge } from '../../components/ui.jsx'
+import { Badge } from '../../components/ui/index.js'
 
 // askers: { 질문 id: 멤버 id }, seen: 다녀온 질문 id
 export default function Timeline({ sections, currentId, seen, askers = {}, members, onPick }) {

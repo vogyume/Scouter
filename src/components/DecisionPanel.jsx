@@ -1,4 +1,5 @@
-import { Badge, Button, resultColor } from './ui.jsx'
+import { resultColor } from '../lib/evaluation.js'
+import { Badge, Button } from './ui/index.js'
 
 // '결과 결정' 탭 (서류·과제·면접 공용)
 // results: 제출된 평가 결과, options: 집계할 결과 종류

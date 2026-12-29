@@ -1,5 +1,5 @@
-import { useStore } from '../../store.jsx'
-import { Button, ScoreInput } from '../../components/ui.jsx'
+import { useStore } from '../../store/useStore.js'
+import { Button, ScoreInput } from '../../components/ui/index.js'
 import { MIN_CULTURE } from '../../constants/recruiting.js'
 
 const SCORE_LABELS = { culture: '컬처핏 질문', part: '파트 공통 질문', personal: '개인 질문' }

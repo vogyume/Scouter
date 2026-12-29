@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { MoreVertical, Pencil, Trash2 } from 'lucide-react'
-import { useStore } from '../store.jsx'
+import { useStore } from '../store/useStore.js'
 import { memberName } from '../lib/members.js'
 import { useClickOutside } from './hooks.js'
-import { Button } from './ui.jsx'
+import { Button } from './ui/index.js'
 
 function MemoMenu({ onEdit, onDelete }) {
   const [open, setOpen] = useState(false)

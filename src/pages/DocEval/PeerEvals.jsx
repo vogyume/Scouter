@@ -1,8 +1,8 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { useStore } from '../../store.jsx'
-import { shortResult, sumByQuestions, sumMax } from '../../lib/evaluation.js'
+import { useStore } from '../../store/useStore.js'
+import { resultColor, shortResult, sumByQuestions, sumMax } from '../../lib/evaluation.js'
 import { memberName } from '../../lib/members.js'
-import { Badge, resultColor } from '../../components/ui.jsx'
+import { Badge } from '../../components/ui/index.js'
 
 // 제출한 평가만 펼칠 수 있다
 export default function PeerEvals({ peers, questions, open, onToggle }) {

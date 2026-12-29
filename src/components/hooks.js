@@ -54,3 +54,28 @@ export function useDropdown() {
   }
   return { open, setOpen, close, ref, onKeyDown }
 }
+
+// 팝업이 열려 있는 동안 초점을 안에 가두고, 닫히면 열기 전 위치로 돌려준다
+export function useFocusTrap(ref) {
+  useEffect(() => {
+    const before = document.activeElement
+    ref.current.focus()
+    const handleKeyDown = e => {
+      if (e.key !== 'Tab') return
+      const items = [...ref.current.querySelectorAll('a[href], button, input, select, textarea')].filter(
+        el => !el.disabled && el.tabIndex >= 0 && el.offsetParent,
+      )
+      const current = document.activeElement
+      const edge = e.shiftKey ? items[0] : items.at(-1)
+      const outside = !ref.current.contains(current) || (e.shiftKey && current === ref.current)
+      if (current !== edge && !outside) return
+      e.preventDefault()
+      ;(e.shiftKey ? items.at(-1) : items[0])?.focus()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      before?.focus?.()
+    }
+  }, [ref])
+}

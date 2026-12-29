@@ -1,5 +1,5 @@
-import { useStore } from '../../store.jsx'
-import { ScoreInput } from '../../components/ui.jsx'
+import { useStore } from '../../store/useStore.js'
+import { ScoreInput } from '../../components/ui/index.js'
 
 export default function CultureQuestions({ questions, locked }) {
   const { api } = useStore()

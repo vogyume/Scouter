@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { getQuestions } from '../../api/forms.js'
 import { sumScores } from '../../lib/evaluation.js'
-import { Button, ScoreInput } from '../../components/ui.jsx'
+import { Button, ScoreInput } from '../../components/ui/index.js'
 
 // 서류 문항 배점 설정 (파트 공통)
 export default function QuestionSetting({ onClose }) {

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Select } from '../../components/ui.jsx'
+import { Select } from '../../components/ui/index.js'
 
 export default function TemplateSelect({ value, templates, isTemplate, onChange }) {
   const navigate = useNavigate()

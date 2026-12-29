@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Segmented, Switch } from '../../components/ui.jsx'
+import { Segmented, Switch } from '../../components/ui/index.js'
 
 const SCALES = [
   { value: 3, label: '3점' },
@@ -15,6 +15,7 @@ function ScoreRow({ name, options, value, onChange }) {
           <button
             key={option}
             className={`score-box ${value === option ? 'sel' : ''}`}
+            aria-pressed={value === option}
             onClick={() => onChange(option)}
           >
             {option}
@@ -35,6 +36,7 @@ export default function ScoreSheet({ design, stage, items, onEdit }) {
         <span className="label">점수 척도</span>
         <div>
           <Segmented
+            label="점수 척도"
             value={design.scale}
             options={SCALES}
             onChange={scale =>

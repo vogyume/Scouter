@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useStore } from '../../store.jsx'
-import { Chip } from '../../components/ui.jsx'
+import { useStore } from '../../store/useStore.js'
+import { Chip } from '../../components/ui/index.js'
 import AddPicker from './AddPicker.jsx'
 
 // 받는사람(지원자)과 숨은참조(멤버)

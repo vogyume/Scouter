@@ -433,6 +433,9 @@ export const interviewRecords = {
   },
 }
 
+// 메일 작성 화면의 받는사람(지원자)과 숨은참조(멤버)
+export const defaultRecipients = { to: ['a1', 'a2'], bcc: ['m2', 'm3', 'm4', 'm5', 'm6'] }
+
 export const mailTemplates = [
   {
     id: 'tp1',

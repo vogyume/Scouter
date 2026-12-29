@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
-import { useStore } from '../store.jsx'
+import { useStore } from '../store/useStore.js'
 import PageTitle from '../components/PageTitle.jsx'
-import { Button, IconButton, Modal, SearchField } from '../components/ui.jsx'
+import { Button, IconButton, Modal, SearchField } from '../components/ui/index.js'
 
 export default function TemplateList() {
   const { state, api, toast } = useStore()

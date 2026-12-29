@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import { sectionsOf } from '../../lib/interview.js'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/index.js'
 import QuestionCard from '../../components/QuestionCard.jsx'
 
 // 면접이 끝난 지원자의 질문지 (보기 전용)

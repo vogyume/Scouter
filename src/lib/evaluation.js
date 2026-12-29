@@ -17,3 +17,4 @@ export const canSubmitDocEval = (scored, mine) =>
 // 배점을 넘긴 첫 질문
 export const overMaxQuestion = (questions, scores) => questions.find(q => num(scores[q.id]) > num(q.max))
 export const shortResult = r => (r || '').replace(/^(서류|과제)\s*/, '') // '서류 합격' → '합격'
+export const resultColor = r => (r?.includes('불합격') ? 'grey' : r === '보류' ? 'yellow' : 'violet') // 결과 배지 색

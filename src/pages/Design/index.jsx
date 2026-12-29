@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import { useStore } from '../../store.jsx'
+import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import { STAGES } from '../../constants/recruiting.js'
 import { newId } from '../../lib/list.js'
-import { Badge, Button, ChipTabs, Switch } from '../../components/ui.jsx'
+import { Badge, Button, ChipTabs, Switch } from '../../components/ui/index.js'
 import ScoreSheet from './ScoreSheet.jsx'
 import StageItem from './StageItem.jsx'
 
@@ -122,6 +122,7 @@ export default function Design() {
               <button
                 key={id}
                 className={`list-item ${activeSection === id ? 'sel' : ''}`}
+                aria-current={activeSection === id || undefined}
                 onClick={() => scrollTo(id)}
               >
                 {title}
@@ -178,7 +179,7 @@ export default function Design() {
           {renderSection(
             'items',
             <>
-              <ChipTabs tabs={enabledStages} value={stage} onChange={setPicked} />
+              <ChipTabs label="전형" tabs={enabledStages} value={stage} onChange={setPicked} />
               <div className="col gap-12">
                 {items.map((item, i) => (
                   <StageItem

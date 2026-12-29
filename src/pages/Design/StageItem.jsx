@@ -1,5 +1,5 @@
 import { Plus, Trash2, X } from 'lucide-react'
-import { Badge, Button, IconButton } from '../../components/ui.jsx'
+import { Badge, Button, IconButton } from '../../components/ui/index.js'
 
 // onEdit(fn): fn이 평가항목 임시본을 직접 수정한다
 export default function StageItem({ item, index, onEdit, onRemove }) {
