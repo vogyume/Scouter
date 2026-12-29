@@ -1,10 +1,15 @@
 import { useStore } from '../../store.jsx'
-import { sumScores } from '../../lib/evaluation.js'
+import { overMaxQuestion, sumScores } from '../../lib/evaluation.js'
 import { Button, ScoreInput, Select } from '../../components/ui.jsx'
 
 // 점수는 지금 보고 있는 질문에 매긴다
-export default function MyEval({ applicantId, question, mine }) {
+export default function MyEval({ applicantId, questions, question, mine }) {
   const { api, toast } = useStore()
+  const submit = () => {
+    const over = overMaxQuestion(questions, mine.scores)
+    if (over) return toast(`점수가 배점을 넘은 질문이 있어요: ${over.text}`)
+    api.interviews.submitEval(applicantId); toast('내 평가를 제출했어요')
+  }
   return (
     <>
       <div className="col gap-12"><span className="h7">점수</span>
@@ -19,7 +24,7 @@ export default function MyEval({ applicantId, question, mine }) {
         <textarea className="textarea" placeholder="기록을 참고해 총평을 작성해주세요." disabled={mine.submitted} value={mine.summary} onChange={e => api.interviews.setSummary(applicantId, e.target.value)} /></div>
       {mine.submitted
         ? <Button block onClick={() => api.interviews.reopenEval(applicantId)}>내 평가 수정</Button>
-        : <Button block variant="primary" disabled={!mine.result || !mine.summary.trim()} onClick={() => { api.interviews.submitEval(applicantId); toast('내 평가를 제출했어요') }}>내 평가 제출</Button>}
+        : <Button block variant="primary" disabled={!mine.result || !mine.summary.trim()} onClick={submit}>내 평가 제출</Button>}
     </>
   )
 }

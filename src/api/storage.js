@@ -5,7 +5,10 @@ import { initialState } from './initialState.js'
 // 브라우저 저장소(localStorage). 서버가 생기면 이 파일은 필요 없어진다
 const KEY = 'scouter-draft-v2'
 
-export const saveState = state => localStorage.setItem(KEY, JSON.stringify(state))
+// 저장 공간이 꽉 찼거나 막혀 있으면 false
+export function saveState(state) {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true } catch { return false }
+}
 export const clearState = () => localStorage.removeItem(KEY)
 
 export function loadState() {

@@ -36,7 +36,7 @@ export default function Interview() {
         <SourcePanel applicantId={id} sections={sections} record={record} onPick={qid => api.interviews.goTo(id, qid)} />
         <QuestionPanel applicantId={id} record={record} questions={questions} index={index} ended={ended} />
         <section className="panel col gap-24 iv-side" style={{ width: 380, flex: 'none', padding: '24px 20px' }}>
-          {ended ? <EvalPanel applicant={a} record={record} question={questions[index]} />
+          {ended ? <EvalPanel applicant={a} record={record} questions={questions} question={questions[index]} />
             : <Chat list={record.chat} onSend={text => api.interviews.sendChat(id, text)} />}
         </section>
       </div>

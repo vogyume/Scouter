@@ -17,7 +17,7 @@ export default function Design() {
   const d = state.design
   const [sp] = useSearchParams()
   const [active, setActive] = useState('target')
-  const [stage, setStage] = useState(STAGES.includes(sp.get('stage')) ? sp.get('stage') : '서류')
+  const [picked, setPicked] = useState(STAGES.includes(sp.get('stage')) ? sp.get('stage') : '서류')
   const [preview, setPreview] = useState({})
   const refs = useRef({})
   const dirty = JSON.stringify(d) !== JSON.stringify(state.savedDesign)
@@ -35,8 +35,9 @@ export default function Design() {
   const save = () => { api.design.save(); toast('평가 설계를 저장했어요') }
   const revert = () => { api.design.revert(); toast('마지막 저장 상태로 되돌렸어요') }
 
-  const items = d.items[stage] || []
   const enabledStages = STAGES.filter(s => d.stages[s])
+  const stage = enabledStages.includes(picked) ? picked : '서류' // 보고 있던 전형을 끄면 서류로 돌아간다
+  const items = d.items[stage] || []
   const sec = (id, title, children, right) => (
     <section key={id} ref={el => (refs.current[id] = el)} data-sec={id} className="panel pad-32 col gap-16 design-sec">
       <div className="row gap-8" style={{ padding: '0 4px' }}><span className="h7 fill">{title}</span>{right}</div>
@@ -91,7 +92,7 @@ export default function Design() {
           ))}
           {sec('items', '4. 전형별 평가항목 · 질문', (
             <>
-              <ChipTabs tabs={enabledStages} value={enabledStages.includes(stage) ? stage : '서류'} onChange={setStage} />
+              <ChipTabs tabs={enabledStages} value={stage} onChange={setPicked} />
               <div className="col gap-12">
                 {items.map((it, idx) => (
                   <div key={it.id} className="card col gap-16" style={{ padding: 16 }}>

@@ -9,7 +9,7 @@ import MyEval from './MyEval.jsx'
 import PeerEvals from './PeerEvals.jsx'
 
 // 면접이 끝난 뒤의 오른쪽 칸. 내 평가를 제출해야 다른 탭이 열림
-export default function EvalPanel({ applicant: a, record, question }) {
+export default function EvalPanel({ applicant: a, record, questions, question }) {
   const { api, session } = useStore()
   const status = a.status.면접, decided = isDecided(status)
   const [tab, setTab] = useState(decided ? '결과 결정' : '내 평가') // 평가 보기로 들어오면 결과부터
@@ -29,7 +29,7 @@ export default function EvalPanel({ applicant: a, record, question }) {
         ? <DecisionPanel stage="면접" results={submitted.map(e => e.result)} options={['합격', '보류', '불합격']} evaluatorCount={peers.length + 1}
             average={average(submitted.map(e => e.total))} max={100} finalResult={decided && status} rejected={status === '불합격'}
             onDecide={pass => api.applicants.decide(a.id, '면접', pass)} onUndo={() => api.applicants.undoDecision(a.id, '면접')} />
-        : view === '내 평가' ? <MyEval applicantId={a.id} question={question} mine={mine} />
+        : view === '내 평가' ? <MyEval applicantId={a.id} questions={questions} question={question} mine={mine} />
         : <PeerEvals peers={peers} question={question} open={open} onToggle={id => setOpen(o => ({ ...o, [id]: !o[id] }))} />}
     </>
   )

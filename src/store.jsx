@@ -12,8 +12,6 @@ export function StoreProvider({ children }) {
   const [toastMsg, setToastMsg] = useState('')
   const timer = useRef()
 
-  useEffect(() => { saveState(state) }, [state])
-
   // api 함수가 넘긴 fn으로 깊은 복사본을 고친다. 화면에서는 직접 쓰지 않는다
   const api = useMemo(() => createApi(fn => {
     setState(prev => { const next = structuredClone(prev); fn(next); return next })
@@ -23,6 +21,8 @@ export function StoreProvider({ children }) {
     setToastMsg(msg); clearTimeout(timer.current)
     timer.current = setTimeout(() => setToastMsg(''), 2200)
   }, [])
+
+  useEffect(() => { if (!saveState(state)) toast('브라우저에 저장하지 못했어요. 새로고침하면 바꾼 내용이 사라져요') }, [state, toast])
 
   const reset = useCallback(() => { clearState(); setState(initialState()); toast('예시 데이터를 처음 상태로 되돌렸어요') }, [toast])
 
