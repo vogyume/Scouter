@@ -14,7 +14,7 @@
 @media (max-width: 1679px) {
   /* 좁은 화면: 옆 메모 칸 대신 선택한 문항 바로 아래에 메모을 연다 */
   .q-comments { display: none !important; }
-  .q-comments-inline { display: block !important; margin: 16px 0 0 34px; cursor: default; }
+  .q-comments-inline { display: block !important; margin: 16px 0 0 34px; }
   /* 면접: 양옆을 줄여 가운데(질문·메모)를 절반쯤 확보한다 */
   .iv-list { width: 300px; }
   .iv-side { width: 320px; }

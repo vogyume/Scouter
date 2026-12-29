@@ -8,7 +8,7 @@ function AnswerText({ text }) {
   return <div className="answer">{String(text ?? '').split(/\r?\n/).filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</div>
 }
 
-// 문항 목록 + 선택한 문항 옆 메모 칸 · 처음엔 닫혀 있음 (서류·과제 평가, 질문지 설계 공용)
+// 문항 목록 + 메모 아이콘을 누른 문항 옆 메모 칸 · 처음엔 닫혀 있음 (서류·과제 평가, 질문지 설계 공용)
 export default function QaComments({ questions, answers, comments = {}, onAdd, onReply, onEdit, onDelete }) {
   const [selQ, setSelQ] = useState(null)
   // 메모 칸을 선택한 문항 제목과 같은 높이에 연다
@@ -35,17 +35,17 @@ export default function QaComments({ questions, answers, comments = {}, onAdd, o
         {questions.map((q, i) => {
           const n = memoCount(comments[q.id])
           return (
-            <div key={q.id} data-q={q.id} className={`qa-block ${selQ === q.id ? 'sel' : ''}`} onClick={() => setSelQ(q.id)}>
+            <div key={q.id} data-q={q.id} className={`qa-block ${selQ === q.id ? 'sel' : ''}`}>
               <div className="qa">
                 <span className="qa-num">{i + 1}</span>
                 <div className="col gap-16 fill">
                   <div className="row gap-8"><h2 className="h7 bd fill">{q.title}</h2>
                     <button className={`memo-btn ${n > 0 ? 'has' : ''}`} aria-expanded={selQ === q.id} aria-label={selQ === q.id ? '메모 닫기' : n > 0 ? `메모 ${n}개 보기` : '메모 추가'}
-                      onClick={e => { e.stopPropagation(); setSelQ(selQ === q.id ? null : q.id) }}>{n > 0 ? <><MessageSquare size={14} />{n}</> : <MessageSquarePlus size={16} />}</button></div>
+                      onClick={() => setSelQ(selQ === q.id ? null : q.id)}>{n > 0 ? <><MessageSquare size={14} />{n}</> : <MessageSquarePlus size={16} />}</button></div>
                   <AnswerText text={answers[q.id]} />
                 </div>
               </div>
-              {selQ === q.id && <div className="q-comments-inline" onClick={e => e.stopPropagation()}>{box(q.id)}</div>}
+              {selQ === q.id && <div className="q-comments-inline">{box(q.id)}</div>}
             </div>
           )
         })}
