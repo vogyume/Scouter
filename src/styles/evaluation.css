@@ -30,7 +30,8 @@
 .tl-q .badge { display: block; flex: none; max-width: 88px; height: 20px; padding: 0 8px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; } /* 질문자. 이름이 길면 줄인다 */
 .tl-q.cur .badge { background: var(--bg-light); }
 .tl-q.done { color: var(--text-subtle); }
-.tl-q.cur { background: rgb(91 77 255 / .07); color: var(--violet-500); font-weight: 600; } /* 선택한 질문만 색 처리 */
+.tl-q.cur { background: rgb(91 77 255 / .07); color: var(--violet-500); } /* 선택한 질문만 색 처리 */
+.tl-q.cur .fill { -webkit-text-stroke: .025em; } /* 세미볼드와 같은 굵기. 글꼴 굵기를 바꾸면 글자 폭이 달라져 선택할 때 줄바꿈이 움직인다 */
 .timeline { position: relative; }
 .timeline.tl-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none; } /* 패널 높이 안에서만 보이고 현재 질문을 따라 저절로 움직임 */
 .timeline.tl-scroll::-webkit-scrollbar { display: none; }

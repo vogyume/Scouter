@@ -13,13 +13,19 @@ export function ivStatus(state, a) {
   return Object.values(state.records[a.id].evals || {}).some(e => e?.submitted) ? '심사 중' : '심사 대기'
 }
 
+// 추가만 하고 아직 내용을 쓰지 않은 질문은 면접 질문지에 나오지 않는다 (설계 화면에는 남아 있다)
+const written = sections => sections.map(s => ({ ...s, questions: s.questions.filter(q => q.text.trim()) }))
+
 // 한 지원자에게 쓰는 질문지 전체 (공통 + 개인). 컬처핏은 고른 질문만 담는다
-export const buildSections = (state, a) => state.sections.map(s => s.key === 'personal'
+export const buildSections = (state, a) => written(state.sections.map(s => s.key === 'personal'
   ? { ...s, questions: (state.personal[a.id] || []).map(q => ({ ...q })) }
-  : s.key === 'culture' ? { ...s, questions: s.questions.filter(q => q.on) } : s)
+  : s.key === 'culture' ? { ...s, questions: s.questions.filter(q => q.on) } : s))
 
 // 끝난 면접은 그때 쓴 질문지로, 아니면 지금 질문지로 보여준다
-export const sectionsOf = (state, a) => state.records[a.id]?.sections ?? buildSections(state, a)
+export const sectionsOf = (state, a) => {
+  const saved = state.records[a.id]?.sections
+  return saved ? written(saved) : buildSections(state, a)
+}
 export const firstQuestionId = sections => sections.flatMap(x => x.questions).find(q => !q.script)?.id
 export const emptyRecord = cur => ({ ended: false, cur, seen: [], chat: [], comments: {}, evals: {} })
 
