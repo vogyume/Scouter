@@ -15,7 +15,7 @@ export default function SourcePanel({ applicantId, sections, record, onPick }) {
     <>
       <div className="panel col gap-4 iv-rail" style={{ width: 44, flex: 'none', alignSelf: 'flex-start' }}>
         {['질문지', '지원서'].map(t => (
-          <button key={t} onClick={() => setRail(t)} className="b2 m" style={{ writingMode: 'vertical-lr', padding: '10px 0', borderRadius: 'var(--r-sm)', letterSpacing: 2, background: rail === t ? 'var(--violet-50)' : undefined, color: rail === t ? 'var(--violet-600)' : 'var(--text-muted)' }}>{t}</button>
+          <button key={t} onClick={() => setRail(t)} className="b2 m" style={{ writingMode: 'vertical-lr', padding: '12px 0 8px', borderRadius: 'var(--r-md)', letterSpacing: 4 /* 마지막 글자 뒤에도 붙어서 위 여백을 그만큼 더 준다 */, background: rail === t ? 'var(--violet-50)' : undefined, color: rail === t ? 'var(--violet-600)' : 'var(--text-muted)' }}>{t}</button>
         ))}
       </div>
       <section className="panel col iv-list" style={{ width: 360, flex: 'none' }}>

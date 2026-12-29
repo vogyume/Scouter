@@ -37,7 +37,7 @@
 .timeline.fade-top { mask-image: linear-gradient(to bottom, transparent, #000 32px); }
 .timeline.fade-bottom { mask-image: linear-gradient(to top, transparent, #000 32px); }
 .timeline.fade-top.fade-bottom { mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
-.iv-rail { border-radius: var(--r-md); padding: 8px 4px; } /* Figma 세로 탭: r8, 여백 8/4 */
+.iv-rail { padding: 4px; } /* Figma 세로 탭: 바깥 r12 - 여백 4 = 안쪽 r8 */
 .tl-q:hover:not(.cur) { background: var(--bg-table); }
 
 .comment { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; }
