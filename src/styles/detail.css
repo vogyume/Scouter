@@ -6,21 +6,22 @@
 .eval-note { border: 0; border-radius: 0; min-height: 132px; padding: 16px 14px; }
 .eval-note.bordered { border: 1px solid var(--line); border-radius: var(--r-md); min-height: 135px; }
 /* 공통 질문 설계: HR 등록 항목(보기 전용) · 컬처핏 후보 고르기 */
-.hr-card { padding: 20px 16px; font-size: 15px; font-weight: 600; } .hr-card.script { padding: 16px; font-size: 14px; font-weight: 400; white-space: pre-line; }
+.panel-title { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; } /* 제목 + 안내 문구 */
+.hr-card { display: flex; align-items: center; min-height: 50px; padding: 8px 16px; font-size: 14px; font-weight: 600; } /* 박스형 질문 */
+.hr-card.script { display: block; padding: 16px; font-weight: 500; white-space: pre-line; } /* 줄글 멘트 */
 .pick-card { padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--bg-table); }
 .pick-card.on { background: #fff; border-color: var(--violet-300); }
-.pick-label { font-size: 15px; font-weight: 600; min-height: 32px; cursor: pointer; }
+.pick-label { font-size: 14px; font-weight: 600; min-height: 32px; cursor: pointer; }
 .pick-label input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--violet-500); cursor: inherit; }
 .pick-label:has(input:disabled) { cursor: default; }
-.pick-card .tag { padding: 0 12px; font-size: 13px; }
 .score-input:disabled { background: var(--grey-100); color: var(--text-disabled); }
 /* 질문 카드 · 상태 (기본 / 마우스 올림 / 끄는 중) */
 .qcard { position: relative; padding: 16px; background: #fff; }
 .qcard-title { font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--text-neutral); border: 0; outline: none; resize: none; padding: 4px 0 0; background: none; field-sizing: content; min-height: 28px; }
-.qcard .tag { height: 24px; padding: 0 12px; font-size: 13px; }
+.tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } /* 요구조건 칩 줄 */
 .qcard .tag .hover-only { display: none; }
 .qcard .tag:hover .hover-only { display: inline-flex; }
-.qcard-add { height: 24px; padding: 0 12px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; color: rgba(0, 12, 30, .8); }
+.qcard-add { height: 24px; padding: 0 2px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; color: rgba(0, 12, 30, .8); }
 .qcard-add:hover { background: var(--grey-op-100); }
 .qcard-handle, .qcard-cancel { position: absolute; opacity: 0; pointer-events: none; transition: opacity .1s; }
 .qcard-handle { left: -8px; top: 19px; width: 16px; height: 28px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--text-muted); cursor: grab; display: grid; place-items: center; z-index: 1; } /* 카드 왼쪽 가장자리에 반쯤 걸침 */

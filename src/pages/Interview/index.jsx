@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { useStore } from '../../store.jsx'
 import { emptyRecord, firstQuestionId, isClosed, isDecided, ivStatus, sectionsOf } from '../../lib/interview.js'
-import { BackLink } from '../../components/ui.jsx'
+import { BackLink, Badge, resultColor } from '../../components/ui.jsx'
 import Chat from '../../components/Chat.jsx'
 import InfoBar from '../../components/InfoBar.jsx'
 import EvalPanel from './EvalPanel.jsx'
@@ -23,13 +23,14 @@ export default function Interview() {
   const record = state.records[id] || emptyRecord(firstQuestionId(sections))
   const index = Math.max(0, questions.findIndex(q => q.id === record.cur))
   const ended = record.ended || isDecided(a.status.면접)
+  const status = ivStatus(state, a)
 
   return (
     <div className="page">
       <div className="page-header" style={{ paddingRight: 0 }}>
         <BackLink to="/applicants?tab=면접">지원자 목록</BackLink>
         <span className="spacer" />
-        <InfoBar items={[['이름', a.name], ['심사 상태', ivStatus(state, a)], ['학번', a.studentId], ['학과', a.dept], ['현재 학기', a.semester], ['출생년도', a.birth], ['지원일', a.appliedAt]]} />
+        <InfoBar items={[['이름', a.name], ['심사 상태', <Badge key="status" color={resultColor(status)}>{status}</Badge>], ['학번', a.studentId], ['학과', a.dept], ['현재 학기', a.semester], ['출생년도', a.birth], ['지원일', a.appliedAt]]} />
       </div>
       <div className="body-row stretch iv-row">
         <SourcePanel applicantId={id} sections={sections} record={record} onPick={qid => api.interviews.goTo(id, qid)} />

@@ -28,7 +28,7 @@ export default function EvalPanel({ applicant: a, stage, questions }) {
       {view === '내 평가' ? <MyEval applicantId={a.id} stage={stage} questions={questions} mine={mine} />
         : view === '다른 평가자 평가' ? <PeerEvals peers={peers} questions={questions} open={open} onToggle={id => setOpen(o => ({ ...o, [id]: !o[id] }))} />
         : <DecisionPanel stage={stage} results={submitted.map(e => shortResult(e.result))} options={['합격', '불합격']} evaluatorCount={peers.length + 1}
-            average={average(submitted.map(e => sumByQuestions(questions, e.scores)))} max={sumMax(questions)} finalResult={decided && <>{stage} {status}</>}
+            average={average(submitted.map(e => sumByQuestions(questions, e.scores)))} max={sumMax(questions)} finalResult={decided && <>{stage} {status}</>} rejected={status === '불합격'}
             onDecide={pass => api.applicants.decide(a.id, stage, pass)} onUndo={() => api.applicants.undoDecision(a.id, stage)} />}
     </section>
   )

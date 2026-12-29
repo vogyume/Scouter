@@ -48,13 +48,15 @@ export default function CommonQuestions() {
           </div>
         </section>
         <section className="panel fill col gap-16 main-panel">
-          <div className="row gap-8" style={{ padding: '0 4px' }}>
-            <span className="h7 fill">{sel === 'part' ? '공통 질문 설계' : sec.name}</span>
-            {budget != null && <span className={`b2 m ${used > budget || (sel === 'culture' && short) ? 'c-red' : 'c-violet'}`}>{sel === 'culture' && `선택 ${picked} / ${sec.questions.length}개 · `}배점 {used} / {budget}점</span>}
+          <div className="panel-title">
+            <div className="row gap-8">
+              <span className="h7 fill">{sel === 'part' ? '공통 질문 설계' : sec.name}</span>
+              {budget != null && <span className={`b2 m ${used > budget || (sel === 'culture' && short) ? 'c-red' : 'c-violet'}`}>{sel === 'culture' && `선택 ${picked} / ${sec.questions.length}개 · `}배점 {used} / {budget}점</span>}
+            </div>
+            {fixed && <span className="c-subtle">HR이 어드민에서 등록한 내용입니다.</span>}
+            {sel === 'culture' && <span className="c-subtle">{sec.questions.length}개의 후보 중 {MIN_CULTURE}개 이상을 선택해 주세요.</span>}
+            {closed > 0 && !fixed && <span className="c-subtle">{locked ? '모든 면접이 끝나 질문지는 볼 수만 있어요.' : `이미 끝난 면접 ${closed}건에는 바꾼 내용이 적용되지 않아요.`}</span>}
           </div>
-          {fixed && <span className="b2 c-subtle" style={{ padding: '0 4px' }}>HR이 어드민에서 등록한 내용입니다.</span>}
-          {sel === 'culture' && <span className="b2 c-subtle" style={{ padding: '0 4px' }}>{sec.questions.length}개의 후보 중 {MIN_CULTURE}개 이상을 선택해 주세요.</span>}
-          {closed > 0 && !fixed && <span className="b2 c-subtle" style={{ padding: '0 4px' }}>{locked ? '모든 면접이 끝나 질문지는 볼 수만 있어요.' : `이미 끝난 면접 ${closed}건에는 바꾼 내용이 적용되지 않아요.`}</span>}
           {sel === 'personal' ? (
             <div className="empty">지원자 개인 질문은 지원자별 [질문지 설계]에서 만들어요.</div>
           ) : fixed ? (
@@ -74,7 +76,7 @@ export default function CommonQuestions() {
                     </label>
                     <span className="row gap-8 b2 c-muted" style={{ flex: 'none' }}><ScoreInput value={q.on ? q.max : 0} max={100} disabled={locked || !q.on} onChange={v => api.commonQuestions.setCultureMax(q.id, v)} />점</span>
                   </div>
-                  <div className="row gap-4" style={{ flexWrap: 'wrap' }}>{(q.tags || []).map(t => <span key={t} className="tag">{t}</span>)}</div>
+                  <div className="tag-row">{(q.tags || []).map(t => <span key={t} className="tag">{t}</span>)}</div>
                 </div>
               ))}
             </div>
@@ -99,13 +101,13 @@ export default function CommonQuestions() {
             <span className="h7" style={{ padding: '0 4px' }}>배점 설정</span>
             <div className="col" style={{ background: 'var(--bg-table)', borderRadius: 'var(--r-md)', padding: '4px 16px' }}>
               {Object.entries(SCORE_KEYS).map(([k, label]) => (
-                <div key={k} className="row b2" style={{ height: 48 }}><span className="fill m">{label}</span>
-                  <span className="row gap-6 c-subtle"><ScoreInput value={sc[k]} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring(k, v)} />점</span></div>
+                <div key={k} className="row" style={{ height: 48 }}><span className="fill">{label}</span>
+                  <span className="row gap-8 b2 c-muted"><ScoreInput value={sc[k]} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring(k, v)} />점</span></div>
               ))}
               <div style={{ height: 1, background: 'var(--line)', margin: '4px 0' }} />
-              <div className="row b2" style={{ height: 48 }}><span className="fill sb">총점</span><b className={sum === 100 ? 'c-violet' : 'c-red'}>{sum} / 100점</b></div>
-              <div className="row b2" style={{ height: 48 }}><span className="fill sb">합격 기준</span>
-                <span className="row gap-6 c-subtle"><ScoreInput value={sc.pass} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring('pass', v)} />점 이상</span></div>
+              <div className="row sb" style={{ height: 48 }}><span className="fill">총점</span><span className={sum === 100 ? 'c-violet' : 'c-red'}>{sum} / 100점</span></div>
+              <div className="row" style={{ height: 48 }}><span className="fill sb">합격 기준</span>
+                <span className="row gap-8 b2 c-muted"><ScoreInput value={sc.pass} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring('pass', v)} />점 이상</span></div>
             </div>
             {sum !== 100 && <span className="cap c-red">총점이 100점이 되도록 맞춰주세요.</span>}
           </div>

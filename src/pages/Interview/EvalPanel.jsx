@@ -27,7 +27,7 @@ export default function EvalPanel({ applicant: a, record, question }) {
         locked={unlocked ? [] : EVAL_TABS.slice(1)} lockedHint="내 평가를 제출하면 열려요" />
       {view === '결과 결정'
         ? <DecisionPanel stage="면접" results={submitted.map(e => e.result)} options={['합격', '보류', '불합격']} evaluatorCount={peers.length + 1}
-            average={average(submitted.map(e => e.total))} max={100} finalResult={decided && status}
+            average={average(submitted.map(e => e.total))} max={100} finalResult={decided && status} rejected={status === '불합격'}
             onDecide={pass => api.applicants.decide(a.id, '면접', pass)} onUndo={() => api.applicants.undoDecision(a.id, '면접')} />
         : view === '내 평가' ? <MyEval applicantId={a.id} question={question} mine={mine} />
         : <PeerEvals peers={peers} question={question} open={open} onToggle={id => setOpen(o => ({ ...o, [id]: !o[id] }))} />}

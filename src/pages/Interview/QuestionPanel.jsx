@@ -22,9 +22,10 @@ export default function QuestionPanel({ applicantId, record, questions, index, e
         </div>
         {(cur.tags?.length > 0 || !ended) && (
           <div className="col gap-12">
-            {cur.tags?.length > 0 && <div className="row gap-6" style={{ flexWrap: 'wrap' }}><span className="cap m c-muted q-info">요구조건</span>{cur.tags.map(t => <span key={t} className="tag">{t}</span>)}</div>}
+            {cur.tags?.length > 0 && <div className="row gap-8"><span className="cap m c-muted q-info">요구조건</span>
+              <div className="row gap-6 fill" style={{ flexWrap: 'wrap' }}>{cur.tags.map(t => <span key={t} className="tag">{t}</span>)}</div></div>}
             {/* 질문자는 면접을 진행하면서 지원자마다 정한다 */}
-            {!ended && <div className="row gap-6"><span className="cap m c-muted q-info">질문자</span>
+            {!ended && <div className="row gap-8"><span className="cap m c-muted q-info">질문자</span>
               <Select key={cur.id} label="질문자" size="xs" width={120} value={record.askers?.[cur.id] ?? ''}
                 options={[{ value: '', label: '미할당' }, ...[session.me, ...session.evaluators].map(m => ({ value: m, label: memberName(state.members, m) }))]}
                 onChange={v => api.interviews.setAsker(applicantId, cur.id, v)} /></div>}
