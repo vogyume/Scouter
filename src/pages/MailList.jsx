@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { PenLine } from 'lucide-react'
 import { useStore } from '../store.jsx'
+import PageTitle from '../components/PageTitle.jsx'
 import { Badge, Button, ChipTabs, SearchField } from '../components/ui.jsx'
 import TemplatePicker from '../components/TemplatePicker.jsx'
 
@@ -17,21 +18,22 @@ export default function MailList() {
 
   return (
     <div className="page mail-page">
-      <div className="page-header"><span className="h4">발송</span></div>
+      <div className="page-header"><PageTitle title="발송" /></div>
       <ChipTabs tabs={TABS} value={tab} onChange={setTab} />
-      <section className="panel" style={{ padding: '24px 20px' }}>
-        <div className="row gap-8" style={{ height: 40, marginBottom: 12 }}>
+      <section className="panel pad-24">
+        <div className="row gap-8 list-tools">
           <SearchField value={q} onChange={setQ} placeholder="제목으로 검색" />
           <span className="spacer" />
           <Button variant="primary" onClick={() => setPicking(true)}><PenLine size={14} />메일 작성</Button>
         </div>
         <div className="table-scroll"><table className="table">
-          <thead><tr><th className="l">메일 목록 · {rows.length}건</th><th className="l">받는 사람</th><th>상태</th><th>일시</th><th /></tr></thead>
+          <thead><tr><th scope="col" className="l">메일 목록 · {rows.length}건</th><th scope="col" className="l">받는 사람</th><th scope="col">상태</th><th scope="col">일시</th><th scope="col" aria-label="관리" /></tr></thead>
           <tbody>
             {rows.map(m => (
               <Fragment key={m.id}>
+                {/* 키보드로는 제목 버튼이 눌리고, 그 클릭이 행으로 전달되어 열린다 */}
                 <tr className="click" onClick={() => setOpen(open === m.id ? null : m.id)}>
-                  <td className="l m">{m.subject}</td>
+                  <td className="l m"><button className="cell-btn" aria-expanded={open === m.id}>{m.subject}</button></td>
                   <td className="l c-muted">{m.to.slice(0, 3).join(', ')}{m.to.length > 3 && ` 외 ${m.to.length - 3}명`}</td>
                   <td><Badge color={color(m.status)}>{m.status}</Badge></td>
                   <td>{m.at}</td>
@@ -41,14 +43,14 @@ export default function MailList() {
                   </td>
                 </tr>
                 {open === m.id && (
-                  <tr><td colSpan={5} style={{ background: 'var(--bg-table)', whiteSpace: 'pre-wrap', textAlign: 'left', padding: '16px 20px', lineHeight: 1.7 }}>
-                    <div className="b2 c-subtle" style={{ marginBottom: 8 }}>받는 사람 · {m.to.join(', ')}</div>
-                    {m.mails?.length > 1 ? m.mails.map((x, i) => <div key={i} style={{ paddingTop: i ? 16 : 0 }}><b className="b2">{x.name} · {x.subject}</b>{'\n'}{x.body}</div>) : m.body}
+                  <tr><td colSpan={5} className="t-mail">
+                    <div className="b2 c-subtle mb-8">받는 사람 · {m.to.join(', ')}</div>
+                    {m.mails?.length > 1 ? m.mails.map((x, i) => <div key={i} className="mail-copy"><b className="b2">{x.name} · {x.subject}</b>{'\n'}{x.body}</div>) : m.body}
                   </td></tr>
                 )}
               </Fragment>
             ))}
-            {rows.length === 0 && <tr><td colSpan={5} style={{ textAlign: 'center', height: 120, color: 'var(--text-subtle)' }}>메일이 없어요</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={5} className="t-empty">메일이 없어요</td></tr>}
           </tbody>
         </table></div>
       </section>

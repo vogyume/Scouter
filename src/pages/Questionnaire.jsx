@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store.jsx'
+import PageTitle from '../components/PageTitle.jsx'
 import { getAnswers, getQuestions } from '../api/forms.js'
 import { BackLink, Button, UnderTabs } from '../components/ui.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
@@ -35,7 +36,8 @@ export default function Questionnaire() {
 
   return (
     <div className="page">
-      <div className="page-header" style={{ paddingRight: 0 }}>
+      <div className="page-header flush">
+        <PageTitle hidden title="질문지 설계" />
         <BackLink to="/applicants?tab=면접">지원자 목록</BackLink>
         <span className="spacer" />
         <InfoBar items={[['이름', a.name], ['학번', a.studentId], ['학과', a.dept], ['면접 일시', a.interviewAt ? shortAt(a.interviewAt) : '—']]} />
@@ -50,16 +52,16 @@ export default function Questionnaire() {
             onEdit={(qid, ...args) => api.docMemos.edit(memoRef(qid), ...args)} onDelete={(qid, ...args) => api.docMemos.remove(memoRef(qid), ...args)} />
         </section>
         {locked ? (
-          <section className="panel side-panel" style={{ gap: 24 }}>
+          <section className="panel side-panel gap-24">
             <span className="b2 c-subtle">면접이 끝나 질문지는 볼 수만 있어요.</span>
             {sections.filter(s => s.questions.length && !s.questions[0].script).map(s => (
-              <div key={s.key} className="col gap-12"><span className="b2 sb c-muted">{s.name}</span>
+              <div key={s.key} className="col gap-12"><h2 className="b2 sb c-muted">{s.name}</h2>
                 {s.questions.map(q => <QuestionCard key={q.id} q={q} readOnly />)}</div>
             ))}
             <div className="sticky-bottom"><Button block onClick={() => nav(`/applicants/${id}/interview`)}>면접 평가로 이동</Button></div>
           </section>
         ) : (
-        <section className="panel side-panel" style={{ gap: 12 }}>
+        <section className="panel side-panel gap-12">
           <div className="col gap-12">
             <SortableList items={list}
               onMove={(from, to) => api.questionnaires.move(id, from, to)}
@@ -67,7 +69,7 @@ export default function Questionnaire() {
                 <QuestionCard q={q} over={over} handle={d.handle} dragging={d.dragging}
                   onChange={n => api.questionnaires.update(id, n)} onRemove={() => api.questionnaires.remove(id, q.id)} />
               )} />
-            <input className="input" value={draft} placeholder="질문을 입력하고 Enter로 추가" onChange={e => setDraft(e.target.value)}
+            <input className="input" aria-label="개인 질문 추가" value={draft} placeholder="질문을 입력하고 Enter로 추가" onChange={e => setDraft(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) add() }} />
           </div>
           <div className="sticky-bottom col gap-12">

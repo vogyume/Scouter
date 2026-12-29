@@ -30,15 +30,15 @@ export default function VarFill({ vars, customs, missing, people, members, vals,
   if (making) return <VarCreate vars={vars} onBack={() => setMaking(false)} onAdd={v => { onAdd(v); setMaking(false); setType('전체') }} />
   return (
     <>
-      <div className="row"><span className="h7 fill">변수 채우기</span><Button size="xs" onClick={() => setMaking(true)}>변수 만들기</Button></div>
-      <div className="row gap-4" style={{ flexWrap: 'wrap' }}>
-        {['전체', ...VAR_TYPES].map(t => <button key={t} className="btn xs" aria-pressed={type === t} style={{ background: type === t ? 'var(--grey-op-100)' : undefined, fontWeight: type === t ? 600 : 400 }} onClick={() => setType(t)}>{t} ({customs.filter(v => t === '전체' || v.type === t).length})</button>)}
+      <div className="row"><h2 className="h7 fill">변수 채우기</h2><Button size="xs" onClick={() => setMaking(true)}>변수 만들기</Button></div>
+      <div className="row gap-4 wrap">
+        {['전체', ...VAR_TYPES].map(t => <button key={t} className={`btn xs pick ${type === t ? 'on' : ''}`} aria-pressed={type === t} onClick={() => setType(t)}>{t} ({customs.filter(v => t === '전체' || v.type === t).length})</button>)}
       </div>
       {shown.map(v => (
-        <div key={v.name} className="field"><span className="b2 m">{v.name}{missing.includes(v) && <span className="cap c-red" style={{ marginLeft: 6 }}>아직 비어 있어요</span>}</span>
+        <div key={v.name} className="field"><span className="b2 m">{v.name}{missing.includes(v) && <span className="cap c-red ml-6">아직 비어 있어요</span>}</span>
           {!v.per ? <VarInput v={v} label={v.name} members={members} value={vals[v.name]} onChange={x => onChange(v.name, x)} /> : (
             <div className="q-box">
-              {people.map(a => <div key={a.id} className="field" style={{ gap: 6 }}><span className="cap m c-muted">{a.name}</span>
+              {people.map(a => <div key={a.id} className="field"><span className="cap m c-muted">{a.name}</span>
                 <VarInput v={v} label={`${v.name} · ${a.name}`} members={members} value={vals[v.name]?.[a.id]} onChange={x => onChange(v.name, x, a.id)} /></div>)}
               {!people.length && <span className="b2 c-subtle">받는사람을 추가하면 채울 수 있어요</span>}
             </div>

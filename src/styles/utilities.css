@@ -1,0 +1,10 @@
+/* 한 가지 일만 하는 클래스. 다른 스타일보다 뒤에 불러와 항상 적용된다 */
+.wrap { flex-wrap: wrap; } .end { justify-content: flex-end; } .items-start { align-items: flex-start; } .no-shrink { flex: none; }
+.min-w-0 { min-width: 0; } .clip { overflow: hidden; }
+.text-left { text-align: left; } .text-center { text-align: center; } .pre-line { white-space: pre-line; } .lh-16 { line-height: 1.6; }
+.p-8 { padding: 8px; } .p-16 { padding: 16px; } .p-20 { padding: 20px; }
+.px-2 { padding: 0 2px; } .px-4 { padding: 0 4px; } .py-8 { padding: 8px 0; } .py-12 { padding: 12px 0; } .pt-8 { padding-top: 8px; } .pb-4 { padding-bottom: 4px; }
+.mt-6 { margin-top: 6px; } .mb-8 { margin-bottom: 8px; } .ml-6 { margin-left: 6px; } .mr-4 { margin-right: 4px; } .mr-8 { margin-right: 8px; } .my-4 { margin: 4px 0; } .my-8 { margin: 8px 0; }
+.h-44 { height: 44px; } .min-h-44 { min-height: 44px; } .h-48 { height: 48px; }
+.hr { height: 1px; background: var(--line); } /* 가로 구분선 */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 화면 낭독기에만 들린다 */

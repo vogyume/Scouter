@@ -50,12 +50,12 @@ export default function Timeline({ sections, currentId, seen, askers = {}, membe
   }, [])
 
   return (
-    <div className="timeline tl-scroll" ref={tlRef} style={{ padding: '16px 0' }} onScroll={updateFade}>
+    <div className="timeline tl-scroll" ref={tlRef} onScroll={updateFade}>
       {sections.map(s => (
         <div key={s.key} className="tl-group">
-          <div className="tl-sec">{s.name}</div>
+          <h3 className="tl-sec">{s.name}</h3>
           {s.questions.length === 0 && <div className="tl-q c-disabled">질문이 없어요</div>}
-          {s.questions.map(q => <button key={q.id} className={`tl-q ${q.id === currentId ? 'cur' : seen.includes(q.id) ? 'done' : ''}`} onClick={() => onPick(q.id)}>
+          {s.questions.map(q => <button key={q.id} className={`tl-q ${q.id === currentId ? 'cur' : seen.includes(q.id) ? 'done' : ''}`} aria-current={q.id === currentId || undefined} onClick={() => onPick(q.id)}>
             <span className="fill">{s.key === 'personal' && q.from ? `${q.from}: ` : ''}{q.text}</span>
             <Badge color={askers[q.id] ? 'violet' : 'grey'}>{askers[q.id] ? memberName(members, askers[q.id]) : '미할당'}</Badge>
           </button>)}

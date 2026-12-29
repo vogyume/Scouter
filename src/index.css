@@ -11,3 +11,4 @@
 @import './styles/modal.css'; /* 가운데 뜨는 창 */
 @import './styles/schedule.css'; /* 면접 일정 달력 */
 @import './styles/mail-vars.css'; /* 메일 변수, 시간 선택 */
+@import './styles/utilities.css'; /* 간격·정렬처럼 한 가지만 하는 클래스. 맨 뒤에 둔다 */

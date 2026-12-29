@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { useStore } from '../store.jsx'
+import PageTitle from '../components/PageTitle.jsx'
 import { PART_COLORS } from '../constants/recruiting.js'
 import { addDays, koDay, startOfDay, weekStart } from '../lib/date.js'
 import { toEvent } from '../lib/schedule.js'
@@ -18,10 +19,10 @@ export default function Schedules() {
   const move = n => setDay(view === '월별' ? new Date(day.getFullYear(), day.getMonth() + n, 1) : addDays(day, n * 7))
   return (
     <div className="page">
-      <div className="page-header" style={{ paddingRight: 0 }}><span className="h4">면접 일정</span><span className="spacer" />
+      <div className="page-header flush"><PageTitle title="면접 일정" /><span className="spacer" />
         <Button variant="primary" onClick={() => nav('/schedules/new')}><Plus size={16} />일정 생성</Button></div>
       <section className="panel cal-panel">
-        <div className="row gap-12" style={{ flexWrap: 'wrap' }}>
+        <div className="row gap-12 wrap">
           <CalNav title={view === '월별' ? `${month.getFullYear()}년 ${month.getMonth() + 1}월` : `${koDay(start)} ~ ${koDay(addDays(start, 6))}`} onMove={move} />
           <span className="spacer" />
           <Segmented value={view} onChange={setView} options={['월별', '주별'].map(v => ({ value: v, label: v }))} />

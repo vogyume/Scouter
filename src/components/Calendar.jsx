@@ -10,7 +10,7 @@ export function CalNav({ title, onMove }) {
   return (
     <div className="row gap-12">
       <button className="cal-nav" aria-label="이전" onClick={() => onMove(-1)}><ChevronLeft size={16} /></button>
-      <span className="h6" aria-live="polite">{title}</span>
+      <h2 className="h6" aria-live="polite">{title}</h2>
       <button className="cal-nav" aria-label="다음" onClick={() => onMove(1)}><ChevronRight size={16} /></button>
     </div>
   )

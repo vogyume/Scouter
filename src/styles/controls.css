@@ -3,6 +3,7 @@
 .btn.md { height: 40px; padding: 0 12px; font-size: 14px; }
 .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; font-weight: 500; }
 .btn.xs { height: 24px; padding: 0 6px; font-size: 12px; font-weight: 500; border-radius: var(--r-sm); }
+.btn.pick { font-weight: 400; } .btn.pick.on { background: var(--grey-op-100); font-weight: 600; } /* 여럿 중 하나 고르기 */
 .btn.primary { background: var(--violet-500); color: #fff; } .btn.primary:hover { background: var(--violet-600); }
 .btn.secondary { background: var(--grey-op-100); color: var(--text-neutral); }
 .btn.sm.secondary { color: var(--text-muted); } .btn.secondary:hover { background: var(--grey-op-200); }
@@ -20,7 +21,7 @@
 .input, .textarea, .select-btn { width: 100%; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; font-size: 13px; color: var(--text-neutral); outline: none; }
 .input { height: 32px; padding: 0 10px; }
 .input.lg { height: 40px; font-size: 14px; }
-.input:focus, .textarea:focus, .select-btn.open { border-color: var(--violet-500); }
+.input:focus, .textarea:focus, .select-btn.open, .select-btn:focus-visible { border-color: var(--violet-500); }
 .input::placeholder, .textarea::placeholder { color: var(--text-disabled); }
 .input.invalid { border-color: var(--red-500); }
 .textarea { padding: 10px 12px; min-height: 88px; line-height: 1.55; }

@@ -10,9 +10,9 @@ export default function Chat({ list = [], onSend }) {
   useLayoutEffect(() => { box.current.scrollTop = box.current.scrollHeight }, [list.length]) // 새 메시지가 보이게
   return (
     <div className="chat">
-      <span className="h7" style={{ padding: '0 2px' }}>면접관 채팅</span>
+      <h2 className="h7 px-2">면접관 채팅</h2>
       <div className="chat-list" ref={box} role="log" aria-label="면접관 채팅">
-        {list.length === 0 && <span className="b2 c-disabled" style={{ padding: '0 2px' }}>아직 나눈 대화가 없어요</span>}
+        {list.length === 0 && <span className="b2 c-disabled px-2">아직 나눈 대화가 없어요</span>}
         {list.map(m => (
           <div key={m.id} className={`chat-msg ${m.author === session.me ? 'mine' : ''}`}>
             <span className="chat-who">{memberName(state.members, m.author)}{m.author === session.me && ' (나)'} · {m.time}</span>

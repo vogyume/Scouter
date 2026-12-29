@@ -39,7 +39,7 @@ export default function QaComments({ questions, answers, comments = {}, onAdd, o
               <div className="qa">
                 <span className="qa-num">{i + 1}</span>
                 <div className="col gap-16 fill">
-                  <div className="row gap-8"><span className="h7 bd fill">{q.title}</span>
+                  <div className="row gap-8"><h2 className="h7 bd fill">{q.title}</h2>
                     <button className={`memo-btn ${n > 0 ? 'has' : ''}`} aria-expanded={selQ === q.id} aria-label={selQ === q.id ? '메모 닫기' : n > 0 ? `메모 ${n}개 보기` : '메모 추가'}
                       onClick={e => { e.stopPropagation(); setSelQ(selQ === q.id ? null : q.id) }}>{n > 0 ? <><MessageSquare size={14} />{n}</> : <MessageSquarePlus size={16} />}</button></div>
                   <AnswerText text={answers[q.id]} />
@@ -51,7 +51,7 @@ export default function QaComments({ questions, answers, comments = {}, onAdd, o
         })}
       </div>
       {selQ && <div className="col gap-12 q-comments" style={{ '--cm-top': `${cmTop}px` }}>
-        <div className="row gap-12 b2 m c-muted">{qIndex + 1}번 문항<span className="fill" style={{ height: 1, background: 'var(--grey-200)' }} /></div>
+        <div className="row gap-12 b2 m c-muted">{qIndex + 1}번 문항<span className="fill hr" /></div>
         {box(selQ)}
       </div>}
     </div>

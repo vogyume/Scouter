@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Check, Sparkles } from 'lucide-react'
 import { useStore } from '../store.jsx'
+import PageTitle from '../components/PageTitle.jsx'
 import { addDays, koDay, weekStart } from '../lib/date.js'
 import { isClosed } from '../lib/interview.js'
 import { autoAssign, isBusy, toEvent } from '../lib/schedule.js'
@@ -54,7 +55,8 @@ export default function ScheduleCreate() {
 
   return (
     <div className="page">
-      <div className="page-header" style={{ paddingRight: 0, gap: 8 }}>
+      <div className="page-header flush gap-8">
+        <PageTitle hidden title="면접 일정 생성" />
         <BackLink to={sp.get('from') === 'applicants' ? '/applicants?tab=면접' : '/schedules'}>뒤로가기</BackLink><span className="spacer" />
         <Button variant="subprimary" disabled={!people.length} onClick={auto}><Sparkles size={16} />자동 생성</Button>
         <Button variant="primary" disabled={!dirty} onClick={save}>저장하기</Button>
@@ -70,7 +72,7 @@ export default function ScheduleCreate() {
           {cur && <label className="field"><span className="label">면접 장소</span><input className="input" value={info.place} placeholder="예: 동방" onChange={e => put(sel, { place: e.target.value })} /></label>}
         </div>
         <section className="panel cal-panel fill">
-          <div className="row gap-12" style={{ flexWrap: 'wrap' }}>
+          <div className="row gap-12 wrap">
             <CalNav title={`${koDay(start)} ~ ${koDay(addDays(start, 6))}`} onMove={n => setStart(addDays(start, n * 7))} />
             <span className="spacer" />
             <Segmented value={mode} onChange={changeMode} options={['전체', '희망'].map(v => ({ value: v, label: v }))} />

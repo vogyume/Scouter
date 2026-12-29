@@ -2,6 +2,9 @@
 .toc { position: sticky; top: 36px; }
 .design-sec { scroll-margin-top: 24px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stage-row { padding: 12px 16px; }
+.item-name { width: 320px; }
+.q-no { width: 20px; }
 .q-box { background: var(--bg-table); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .score-boxes { display: flex; gap: 6px; }
 .score-box { min-width: 36px; height: 28px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line); display: inline-grid; place-items: center; font-size: 13px; font-weight: 500; color: var(--text-muted); background: #fff; }

@@ -68,7 +68,7 @@ export default function SNB() {
   return (
     <aside className="snb">
       <div className="snb-brand">
-        <button onClick={() => nav('/applicants')}><Logo /></button>
+        <button onClick={() => nav('/applicants')} aria-label="홈"><Logo /></button>
         <button className="icon-btn" onClick={() => setOpen(false)} aria-label="접기"><ChevronsLeft size={16} /></button>
       </div>
       <div className="snb-guide">
@@ -80,7 +80,7 @@ export default function SNB() {
         <NavLink to="/applicants" className={({ isActive }) => cls(isActive || pathname.startsWith('/interview'))}>{I.applicants}지원자</NavLink>
         <NavLink to="/schedules" className={({ isActive }) => cls(isActive)}>{I.schedule}면접 일정</NavLink>
         <div className="snb-mail">
-          <button className="snb-item" onClick={() => setMailOpen(o => !o)}>{I.mail}메일<span className="chev">{mailOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</span></button>
+          <button className="snb-item" aria-expanded={mailOpen} onClick={() => setMailOpen(o => !o)}>{I.mail}메일<span className="chev">{mailOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</span></button>
           {mailOpen && (
             <div className="snb-sub">
               <NavLink to="/mail/sent" className={() => cls(pathname.startsWith('/mail/sent') || pathname === '/mail/compose')}>발송</NavLink>

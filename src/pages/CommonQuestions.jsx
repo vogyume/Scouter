@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useStore } from '../store.jsx'
+import PageTitle from '../components/PageTitle.jsx'
 import { BackLink, Button, ScoreInput } from '../components/ui.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
 import SortableList from '../components/SortableList.jsx'
@@ -34,14 +35,15 @@ export default function CommonQuestions() {
 
   return (
     <div className="page">
-      <div className="page-header" style={{ paddingRight: 0 }}>
+      <div className="page-header flush">
+        <PageTitle hidden title="공통 질문 설계" />
         <BackLink to="/applicants?tab=면접">지원자 목록</BackLink>
         <span className="spacer" />
         <InfoBar items={[['기수', session.semester]]} />
       </div>
       <div className="body-row stretch eval-row">
         <section className="panel list-panel w200">
-          <div className="list-title"><span className="b1 bd">면접 순서</span></div>
+          <div className="list-title"><h2 className="b1 bd">면접 순서</h2></div>
           <div className="list-divider" />
           <div className="list-items">
             {sections.map(s => <button key={s.key} className={`list-item ${s.key === sel ? 'sel' : ''}`} onClick={() => setSel(s.key)}>{s.name}<small>{count(s)}</small></button>)}
@@ -50,7 +52,7 @@ export default function CommonQuestions() {
         <section className="panel fill col gap-16 main-panel">
           <div className="panel-title">
             <div className="row gap-8">
-              <span className="h7 fill">{sel === 'part' ? '공통 질문 설계' : sec.name}</span>
+              <h2 className="h7 fill">{sel === 'part' ? '공통 질문 설계' : sec.name}</h2>
               {budget != null && <span className={`b2 m ${used > budget || (sel === 'culture' && short) ? 'c-red' : 'c-violet'}`}>{sel === 'culture' && `선택 ${picked} / ${sec.questions.length}개 · `}배점 {used} / {budget}점</span>}
             </div>
             {fixed && <span className="c-subtle">HR이 어드민에서 등록한 내용입니다.</span>}
@@ -74,7 +76,7 @@ export default function CommonQuestions() {
                       <input type="checkbox" checked={!!q.on} disabled={locked} onChange={e => api.commonQuestions.pickCulture(q.id, e.target.checked)} />
                       <span>{q.text}</span>
                     </label>
-                    <span className="row gap-8 b2 c-muted" style={{ flex: 'none' }}><ScoreInput value={q.on ? q.max : 0} max={100} disabled={locked || !q.on} onChange={v => api.commonQuestions.setCultureMax(q.id, v)} />점</span>
+                    <span className="row gap-8 b2 c-muted no-shrink"><ScoreInput label="배점" value={q.on ? q.max : 0} max={100} disabled={locked || !q.on} onChange={v => api.commonQuestions.setCultureMax(q.id, v)} />점</span>
                   </div>
                   <div className="tag-row">{(q.tags || []).map(t => <span key={t} className="tag">{t}</span>)}</div>
                 </div>
@@ -96,23 +98,23 @@ export default function CommonQuestions() {
             </div>
           )}
         </section>
-        <section className="panel side-panel" style={{ gap: 24 }}>
+        <section className="panel side-panel gap-24">
           <div className="col gap-16">
-            <span className="h7" style={{ padding: '0 4px' }}>배점 설정</span>
-            <div className="col" style={{ background: 'var(--bg-table)', borderRadius: 'var(--r-md)', padding: '4px 16px' }}>
+            <h2 className="h7 px-4">배점 설정</h2>
+            <div className="col score-table">
               {Object.entries(SCORE_KEYS).map(([k, label]) => (
-                <div key={k} className="row" style={{ height: 48 }}><span className="fill">{label}</span>
-                  <span className="row gap-8 b2 c-muted"><ScoreInput value={sc[k]} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring(k, v)} />점</span></div>
+                <div key={k} className="row h-48"><span className="fill">{label}</span>
+                  <span className="row gap-8 b2 c-muted"><ScoreInput label={label} value={sc[k]} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring(k, v)} />점</span></div>
               ))}
-              <div style={{ height: 1, background: 'var(--line)', margin: '4px 0' }} />
-              <div className="row sb" style={{ height: 48 }}><span className="fill">총점</span><span className={sum === 100 ? 'c-violet' : 'c-red'}>{sum} / 100점</span></div>
-              <div className="row" style={{ height: 48 }}><span className="fill sb">합격 기준</span>
-                <span className="row gap-8 b2 c-muted"><ScoreInput value={sc.pass} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring('pass', v)} />점 이상</span></div>
+              <div className="hr my-4" />
+              <div className="row sb h-48"><span className="fill">총점</span><span className={sum === 100 ? 'c-violet' : 'c-red'}>{sum} / 100점</span></div>
+              <div className="row h-48"><span className="fill sb">합격 기준</span>
+                <span className="row gap-8 b2 c-muted"><ScoreInput label="합격 기준" value={sc.pass} max={100} disabled={locked} onChange={v => api.commonQuestions.setScoring('pass', v)} />점 이상</span></div>
             </div>
             {sum !== 100 && <span className="cap c-red">총점이 100점이 되도록 맞춰주세요.</span>}
           </div>
           <div className="sticky-bottom col gap-12">
-            {short && !locked && <span className="b2 c-red" style={{ textAlign: 'center' }}>컬처핏 질문을 {MIN_CULTURE}개 이상 선택해 주세요.</span>}
+            {short && !locked && <span className="b2 c-red text-center">컬처핏 질문을 {MIN_CULTURE}개 이상 선택해 주세요.</span>}
             <Button block variant="primary" disabled={locked || sum !== 100 || short} onClick={() => toast('공통 질문과 배점을 저장했어요')}>저장</Button></div>
         </section>
       </div>

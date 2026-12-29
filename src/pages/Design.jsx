@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, Trash2, X } from 'lucide-react'
 import { useStore } from '../store.jsx'
+import PageTitle from '../components/PageTitle.jsx'
 import { STAGES } from '../constants/recruiting.js'
 import { newId } from '../lib/list.js'
 import { Badge, Button, ChipTabs, IconButton, Segmented, Switch } from '../components/ui.jsx'
@@ -40,7 +41,7 @@ export default function Design() {
   const items = d.items[stage] || []
   const sec = (id, title, children, right) => (
     <section key={id} ref={el => (refs.current[id] = el)} data-sec={id} className="panel pad-32 col gap-16 design-sec">
-      <div className="row gap-8" style={{ padding: '0 4px' }}><span className="h7 fill">{title}</span>{right}</div>
+      <div className="row gap-8 px-4"><h2 className="h7 fill">{title}</h2>{right}</div>
       {children}
     </section>
   )
@@ -48,14 +49,14 @@ export default function Design() {
   return (
     <div className="page">
       <div className="page-header">
-        <span className="h4">평가 설계</span>
+        <PageTitle title="평가 설계" />
         <span className="spacer" />
         <span className="b2 m c-subtle">{dirty ? '저장하지 않은 변경이 있어요' : `v${d.version} · 마지막 저장 ${d.savedAt}`}</span>
         <Button disabled={!dirty} onClick={revert}>되돌리기</Button>
         <Button variant="primary" disabled={!dirty} onClick={save}>저장</Button>
       </div>
       <div className="body-row design-row">
-        <nav className="panel list-panel w200 toc">
+        <nav className="panel list-panel w200 toc" aria-label="평가 설계 목차">
           <div className="list-title"><span className="b1 bd">평가 설계</span></div>
           <div className="list-divider" />
           <div className="list-items">
@@ -82,7 +83,7 @@ export default function Design() {
           {sec('stages', '3. 전형 구성', (
             <div className="col gap-8">
               {STAGES.map((s, i) => (
-                <div key={s} className="card row gap-12" style={{ padding: '12px 16px' }}>
+                <div key={s} className="card row gap-12 stage-row">
                   <Badge className="num">{i + 1}</Badge>
                   <span className="b1 m fill">{s}</span>
                   <Switch on={d.stages[s]} disabled={i === 0} label={`${s} 전형`} onChange={v => set(x => { x.stages[s] = v })} />
@@ -95,19 +96,19 @@ export default function Design() {
               <ChipTabs tabs={enabledStages} value={stage} onChange={setPicked} />
               <div className="col gap-12">
                 {items.map((it, idx) => (
-                  <div key={it.id} className="card col gap-16" style={{ padding: 16 }}>
-                    <div className="row gap-8"><Badge className="num">{idx + 1}</Badge><span className="b2 sb fill">평가항목 {idx + 1}</span>
+                  <div key={it.id} className="card col gap-16 p-16">
+                    <div className="row gap-8"><Badge className="num">{idx + 1}</Badge><h3 className="b2 sb fill">평가항목 {idx + 1}</h3>
                       <IconButton label="평가항목 삭제" onClick={() => set(x => { x.items[stage].splice(idx, 1) })}><Trash2 size={16} /></IconButton></div>
-                    <div className="row gap-16 item-fields" style={{ alignItems: 'flex-start' }}>
-                      <label className="field" style={{ width: 320 }}><span className="label">항목 이름</span><input className="input" value={it.name} placeholder="예: 문제 정의 경험" onChange={e => set(x => { x.items[stage][idx].name = e.target.value })} /></label>
+                    <div className="row gap-16 item-fields items-start">
+                      <label className="field item-name"><span className="label">항목 이름</span><input className="input" value={it.name} placeholder="예: 문제 정의 경험" onChange={e => set(x => { x.items[stage][idx].name = e.target.value })} /></label>
                       <label className="field fill"><span className="label">판단 기준</span><input className="input" value={it.criteria} placeholder="무엇을 보고 판단하나요?" onChange={e => set(x => { x.items[stage][idx].criteria = e.target.value })} /></label>
                     </div>
                     <div className="q-box">
                       <span className="cap m c-subtle">질문 {it.questions.length}개</span>
                       {it.questions.map((q, qi) => (
                         <div key={qi} className="row gap-8">
-                          <span className="b2 sb c-subtle" style={{ width: 20 }}>Q{qi + 1}</span>
-                          <input className="input fill" value={q} placeholder="질문을 입력하세요" onChange={e => set(x => { x.items[stage][idx].questions[qi] = e.target.value })} />
+                          <span className="b2 sb c-subtle q-no">Q{qi + 1}</span>
+                          <input className="input fill" aria-label={`질문 ${qi + 1}`} value={q} placeholder="질문을 입력하세요" onChange={e => set(x => { x.items[stage][idx].questions[qi] = e.target.value })} />
                           <IconButton label="질문 삭제" onClick={() => set(x => { x.items[stage][idx].questions.splice(qi, 1) })}><X size={16} /></IconButton>
                         </div>
                       ))}
@@ -139,7 +140,7 @@ export default function Design() {
                     <div className="prow"><span className="pname">추천 의견</span>
                       <div className="score-boxes">{['합격', '보류', '불합격'].map(n => <button key={n} className={`score-box ${preview.rec === n ? 'sel' : ''}`} onClick={() => setPreview(p => ({ ...p, rec: n }))}>{n}</button>)}</div></div>
                   )}
-                  <div className="prow"><span className="pname">종합 의견{d.requireSummary && <span className="c-red"> *</span>}</span><input className="input fill" placeholder="종합 의견을 입력하세요" /></div>
+                  <div className="prow"><span className="pname">종합 의견{d.requireSummary && <span className="c-red"> *</span>}</span><input className="input fill" aria-label="종합 의견" placeholder="종합 의견을 입력하세요" /></div>
                 </div>
               </div>
             </div>

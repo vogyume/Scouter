@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../../store.jsx'
+import PageTitle from '../../components/PageTitle.jsx'
 import { getAnswers, getQuestions } from '../../api/forms.js'
 import { docEvalOf, evalKey } from '../../lib/evaluation.js'
 import { BackLink } from '../../components/ui.jsx'
@@ -22,7 +23,8 @@ export default function DocEval() {
 
   return (
     <div className="page">
-      <div className="page-header" style={{ paddingRight: 0 }}>
+      <div className="page-header flush">
+        <PageTitle hidden title={`${stage} 평가`} />
         <BackLink to={`/applicants?tab=${stage}`}>지원자 목록</BackLink>
         <span className="spacer" />
         <InfoBar items={[['이름', a.name], ['학번', a.studentId], ['학과', a.dept], ['현재 학기', a.semester], ['출생년도', a.birth], ['지원일', a.appliedAt]]} />

@@ -12,7 +12,7 @@ export default function ReserveModal({ count, onClose, onReserve }) {
   return (
     <Modal title="예약 발송" popovers onClose={onClose} footer={<><Button onClick={onClose}>취소</Button><Button variant="primary" disabled={!at || past} onClick={() => onReserve(at)}>예약하기</Button></>}>
       <span className="b2 c-muted">{count}명에게 정한 시각에 보내요.</span>
-      <div className="row gap-8" style={{ alignItems: 'flex-start' }}>
+      <div className="row gap-8 items-start">
         <label className="field fill"><span className="label">날짜</span><input className="input" type="date" min={dayKey(new Date())} value={date} onChange={e => setDate(e.target.value)} /></label>
         <div className="field fill"><span className="label">시간</span><TimePicker label="예약 시간" value={time} onChange={setTime} /></div>
       </div>

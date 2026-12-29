@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronDown, X } from 'lucide-react'
 import { useStore } from '../../store.jsx'
+import PageTitle from '../../components/PageTitle.jsx'
 import { BackLink, Button, Select } from '../../components/ui.jsx'
 import MailEditor from '../../components/MailEditor.jsx'
 import VarPanel from '../../components/VarPanel.jsx'
@@ -73,15 +74,16 @@ export default function MailCompose({ mode }) {
   const viewing = people.find(a => a.id === view) // 미리보기 중인 받는사람. 받는사람에서 빠지면 편집으로 돌아온다
 
   const varChips = (
-    <div className="row gap-6" style={{ flexWrap: 'wrap', padding: '8px 0' }}>
-      <span className="b2 c-muted" style={{ marginRight: 4 }}>변수 넣기</span>
+    <div className="row gap-6 wrap py-8">
+      <span className="b2 c-muted mr-4">변수 넣기</span>
       {vars.map(v => <button key={v.name} className={`var-chip ${v.per ? 'per' : ''}`} onMouseDown={e => e.preventDefault()} onClick={() => insert(v)}>{v.name}</button>)}
     </div>
   )
 
   return (
     <div className="page mail-page">
-      <div className="page-header" style={{ paddingRight: 0, gap: 8 }}>
+      <div className="page-header flush gap-8">
+        <PageTitle hidden title={isTpl ? '템플릿 작성' : '메일 작성'} />
         <BackLink to={isTpl ? '/mail/templates' : '/mail/sent'}>{isTpl ? '템플릿 목록' : '발송 목록'}</BackLink>
         <span className="spacer" />
         {isTpl
@@ -95,7 +97,7 @@ export default function MailCompose({ mode }) {
             </>}
       </div>
       <div className="body-row stretch mail-row">
-        <section className="panel fill col" style={{ padding: '16px 32px 20px', minWidth: 0 }}>
+        <section className="panel fill col mail-editor">
           <div className="editor-row">
             <span className="label">{isTpl ? '복사해서 시작' : '템플릿'}</span>
             <div className="fill">
@@ -105,31 +107,31 @@ export default function MailCompose({ mode }) {
             </div>
           </div>
           {pending != null && (
-            <div className="row gap-8 b2" style={{ background: 'var(--yellow-50)', borderRadius: 4, padding: '8px 12px', marginTop: 8 }}>
+            <div className="row gap-8 b2 mail-notice">
               <span className="fill">쓰던 내용을 고른 템플릿으로 바꿀까요?</span>
               <Button size="sm" variant="primary" onClick={() => applyTpl(pending)}>바꾸기</Button><Button size="sm" variant="transparent" onClick={() => setPending(null)}>그대로 두기</Button>
             </div>
           )}
           {isTpl ? (
-            <div className="editor-row"><span className="label">템플릿 이름</span><input className="b2 m fill" style={{ border: 0, outline: 'none', height: 32 }} placeholder="템플릿 이름을 입력하세요" value={name} onChange={e => setName(e.target.value)} /></div>
+            <div className="editor-row"><span className="label">템플릿 이름</span><input className="b2 m fill mail-name" aria-label="템플릿 이름" placeholder="템플릿 이름을 입력하세요" value={name} onChange={e => setName(e.target.value)} /></div>
           ) : (
             <Recipients to={to} onTo={setTo} bcc={bcc} onBcc={setBcc} />
           )}
-          <div className="editor-row">{viewing ? <span className="h6 fill" style={{ lineHeight: '36px' }}><MailText text={subject} vars={vars} valueOf={v => valueOf(v, viewing)} /></span>
+          <div className="editor-row">{viewing ? <span className="h6 fill mail-subject"><MailText text={subject} vars={vars} valueOf={v => valueOf(v, viewing)} /></span>
             : <MailEditor single ref={subjectRef} label="메일 제목" value={subject} onChange={setSubject} vars={vars} placeholder="제목을 입력하세요" onFocus={() => { target.current = 'subject' }} />}</div>
           {!isTpl && (
-            <div className="row gap-4 b2" style={{ padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
-              <span className="c-subtle" style={{ marginRight: 8 }}>보기</span>
-              {[{ id: '편집', name: '편집' }, ...people].map(p => { const on = (viewing?.id ?? '편집') === p.id; return <button key={p.id} className="btn xs" style={{ background: on ? 'var(--grey-op-100)' : undefined, fontWeight: on ? 600 : 400 }} onClick={() => { setView(p.id); setSlash(false) }}>{p.name}</button> })}
+            <div className="row gap-4 b2 mail-view">
+              <span className="c-subtle mr-8">보기</span>
+              {[{ id: '편집', name: '편집' }, ...people].map(p => { const on = (viewing?.id ?? '편집') === p.id; return <button key={p.id} className={`btn xs pick ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setView(p.id); setSlash(false) }}>{p.name}</button> })}
             </div>
           )}
           <div className="fill col">
             {!viewing
               ? <MailEditor ref={bodyRef} label="메일 본문" onFocus={() => { target.current = 'body' }} value={body} onChange={setBody} vars={vars} placeholder="본문을 입력하세요" onSlash={() => setSlash(true)} />
-              : <div className="editor-body" style={{ whiteSpace: 'pre-wrap' }}><MailText text={body} vars={vars} valueOf={v => valueOf(v, viewing)} /></div>}
+              : <div className="editor-body"><MailText text={body} vars={vars} valueOf={v => valueOf(v, viewing)} /></div>}
           </div>
           {slash && (
-            <div className="row gap-6" style={{ padding: '8px 0', flexWrap: 'wrap' }}>
+            <div className="row gap-6 wrap py-8">
               <span className="b2 c-subtle">넣을 변수를 고르세요</span>
               {vars.map(v => <button key={v.name} className={`var-chip ${v.per ? 'per' : ''}`} onMouseDown={e => e.preventDefault()} onClick={() => { target.current = 'body'; insert(v); setSlash(false) }}>{v.name}</button>)}
               <button className="text-link" onClick={() => setSlash(false)}><X size={12} />닫기</button>
@@ -140,10 +142,10 @@ export default function MailCompose({ mode }) {
             <span className="row gap-2">15px<ChevronDown size={14} /></span><b>B</b><i>I</i><u>U</u><s>S</s><span>정렬</span><span>이미지</span>
             <span className="spacer" /><span className="c-subtle">/ 입력하여 변수 넣기</span>
           </div>
-          <span className="cap c-subtle" style={{ paddingTop: 8 }}>클릭 또는 드래그로 파일 첨부</span>
+          <span className="cap c-subtle pt-8">클릭 또는 드래그로 파일 첨부</span>
         </section>
 
-        <section className="panel side-panel" style={{ gap: 16 }}>
+        <section className="panel side-panel gap-16">
           {isTpl ? <VarPanel customs={customs} onInsert={insert} onAdd={addVar} />
             : <VarFill vars={vars} customs={customs} missing={missing} people={people} members={state.members} vals={vals} onChange={setVal} onAdd={addVar} />}
         </section>

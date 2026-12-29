@@ -22,7 +22,7 @@ export default function EvalPanel({ applicant: a, stage, questions }) {
   const view = unlocked ? tab : '내 평가'
 
   return (
-    <section className="panel side-panel" style={{ gap: 28 }}>
+    <section className="panel side-panel gap-28">
       <UnderTabs tabs={EVAL_TABS} value={view} onChange={setTab}
         locked={unlocked ? [] : EVAL_TABS.slice(1)} lockedHint="내 평가를 제출하면 열려요" />
       {view === '내 평가' ? <MyEval applicantId={a.id} stage={stage} questions={questions} mine={mine} />

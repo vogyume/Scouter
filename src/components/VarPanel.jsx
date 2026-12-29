@@ -15,7 +15,7 @@ export function VarCreate({ vars, onAdd, onBack }) {
   const add = () => { if (n && !error) onAdd({ name: n, type, per }) }
   return (
     <div className="col gap-16">
-      <button className="text-link" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => (type ? setType(null) : onBack())}><ArrowLeft size={14} />뒤로가기</button>
+      <button className="text-link flat" onClick={() => (type ? setType(null) : onBack())}><ArrowLeft size={14} />뒤로가기</button>
       {!type ? (
         <div className="col">{VAR_TYPES.map(t => { const Icon = ICONS[t]; return <button key={t} className="var-row" onClick={() => setType(t)}><Icon size={16} />{t}</button> })}</div>
       ) : (
@@ -37,13 +37,13 @@ export default function VarPanel({ customs, onAdd, onInsert }) {
   const [making, setMaking] = useState(false)
   const row = v => { const Icon = ICONS[v.type]; return (
     <button key={v.name} className="var-row" onMouseDown={e => e.preventDefault()} onClick={() => onInsert(v)}><Icon size={16} />
-      <span className="col" style={{ minWidth: 0 }}>{v.name}{v.per && <small>사람마다 다르게 설정</small>}</span></button>) }
+      <span className="col min-w-0">{v.name}{v.per && <small>사람마다 다르게 설정</small>}</span></button>) }
   if (making) return <VarCreate vars={[...AUTO_VARS, ...customs]} onBack={() => setMaking(false)} onAdd={v => { onAdd(v); setMaking(false) }} />
   return (
     <div className="col gap-16">
-      <button className="text-link c-violet" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => setMaking(true)}><Plus size={14} />변수 만들기</button>
-      <div className="col"><span className="cap m c-subtle" style={{ paddingBottom: 4 }}>자동 입력 변수</span>{AUTO_VARS.map(row)}</div>
-      {customs.length > 0 && <div className="col" style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}><span className="cap m c-subtle" style={{ paddingBottom: 4 }}>직접 입력 변수</span>{customs.map(row)}</div>}
+      <button className="text-link flat c-violet" onClick={() => setMaking(true)}><Plus size={14} />변수 만들기</button>
+      <div className="col"><span className="cap m c-subtle pb-4">자동 입력 변수</span>{AUTO_VARS.map(row)}</div>
+      {customs.length > 0 && <div className="col var-custom"><span className="cap m c-subtle pb-4">직접 입력 변수</span>{customs.map(row)}</div>}
     </div>
   )
 }

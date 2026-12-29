@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { useStore } from '../store.jsx'
+import PageTitle from '../components/PageTitle.jsx'
 import { Button, IconButton, Modal, SearchField } from '../components/ui.jsx'
 
 export default function TemplateList() {
@@ -12,20 +13,21 @@ export default function TemplateList() {
   const rows = state.templates.filter(t => !q || t.name.includes(q))
   return (
     <div className="page mail-page">
-      <div className="page-header"><span className="h4">템플릿</span></div>
-      <section className="panel" style={{ padding: '24px 20px' }}>
-        <div className="row gap-8" style={{ height: 40, marginBottom: 12 }}>
+      <div className="page-header"><PageTitle title="템플릿" /></div>
+      <section className="panel pad-24">
+        <div className="row gap-8 list-tools">
           <SearchField value={q} onChange={setQ} placeholder="템플릿 이름으로 검색" />
           <span className="spacer" />
           <Button variant="primary" onClick={() => nav('/mail/templates/new')}><Plus size={14} />템플릿 생성</Button>
         </div>
         <div className="table-scroll"><table className="table">
-          <thead><tr><th className="l">템플릿 목록 · {rows.length}개</th><th className="l">메일 제목</th><th>수정일</th><th /></tr></thead>
+          <thead><tr><th scope="col" className="l">템플릿 목록 · {rows.length}개</th><th scope="col" className="l">메일 제목</th><th scope="col">수정일</th><th scope="col" aria-label="관리" /></tr></thead>
           <tbody>
             {rows.map(t => (
+              // 키보드로는 이름 버튼이 눌리고, 그 클릭이 행으로 전달되어 열린다
               <tr key={t.id} className="click" title="클릭하면 템플릿을 수정해요" onClick={() => nav(`/mail/templates/new?id=${t.id}`)}>
-                <td className="l m">{t.name}</td><td className="l c-muted">{t.subject}</td><td>{t.updatedAt}</td>
-                <td onClick={e => e.stopPropagation()}><div className="row gap-4" style={{ justifyContent: 'flex-end' }}>
+                <td className="l m"><button className="cell-btn">{t.name}</button></td><td className="l c-muted">{t.subject}</td><td>{t.updatedAt}</td>
+                <td onClick={e => e.stopPropagation()}><div className="row gap-4 end">
                   <Button size="sm" onClick={() => nav(`/mail/compose?tpl=${t.id}`)}>이 템플릿으로 메일 쓰기</Button>
                   <IconButton label="템플릿 삭제" onClick={() => setRemoving(t)}><Trash2 size={15} /></IconButton>
                 </div></td>

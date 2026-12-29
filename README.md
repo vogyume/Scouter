@@ -22,8 +22,10 @@ SNB 아래 [초기화]를 누르면 예시 데이터가 처음 상태로 돌아�
 | `src/constants/` | 전형, 파트, 심사 상태 같은 고정값 |
 | `src/components/` | 여러 화면이 함께 쓰는 부품 |
 | `src/pages/` | 화면. 큰 화면(`DocEval`, `Interview`, `MailCompose`)은 폴더 안에서 영역별로 나눔 |
-| `src/styles/` | 스타일. `index.css`가 정한 순서대로 불러오며, 순서를 바꾸면 화면이 달라진다 |
+| `src/styles/` | 스타일. `index.css`가 정한 순서대로 불러오며, 순서를 바꾸면 화면이 달라진다. 간격·정렬처럼 한 가지만 하는 클래스는 `utilities.css`에 있다 |
 | `src/data/mock.js` | 예시 데이터. `api/`에서만 읽는다. 실제 이름·학번은 쓰지 않음 |
+
+새 화면을 만들 때는 `PageTitle`로 제목(`h1`)과 브라우저 탭 제목을 함께 넣는다. 시안에 제목이 없으면 `hidden`을 붙인다.
 
 화면에서 데이터를 바꿀 때는 `state`를 직접 고치지 않고 `api`를 부른다.
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Clock } from 'lucide-react'
-import { Button, useClickOutside } from './ui.jsx'
+import { useClickOutside } from './hooks.js'
+import { Button } from './ui.jsx'
 
 const p2 = n => String(n).padStart(2, '0')
 const valid = (v, max) => /^\d{1,2}$/.test(v) && Number(v) <= max
@@ -34,17 +35,17 @@ export default function TimePicker({ value, onChange, label }) {
   const confirm = () => { onChange(`${p2(draft[0])}:${p2(draft[1])}`); setDraft(null) }
   return (
     <div className="select" ref={ref} onKeyDown={e => { if (e.key === 'Escape' && draft) { e.stopPropagation(); setDraft(null) } if (e.key === 'Enter' && ok && e.target.tagName === 'INPUT') { e.preventDefault(); confirm() } }}>
-      <button type="button" aria-label={label} className={`select-btn ${draft ? 'open' : ''}`} onClick={() => setDraft(d => d ? null : value ? value.split(':') : ['', ''])}>
+      <button type="button" aria-expanded={!!draft} aria-label={label && `${label}: ${value || '시:분'}`} className={`select-btn ${draft ? 'open' : ''}`} onClick={() => setDraft(d => d ? null : value ? value.split(':') : ['', ''])}>
         {value ? <span>{value}</span> : <span className="ph">시:분</span>}<Clock size={14} color="var(--text-subtle)" />
       </button>
       {draft && (
         <div className="time-pop">
           <div className="row b2"><span className="sb fill">시간 선택</span><span className="cap c-subtle">24시간제</span></div>
-          <div className="row gap-8" style={{ alignItems: 'flex-start' }}>
+          <div className="row gap-8 items-start">
             <Column label="시" count={24} value={draft[0]} onChange={v => setDraft(d => [v, d[1]])} />
             <Column label="분" count={60} value={draft[1]} onChange={v => setDraft(d => [d[0], v])} />
           </div>
-          <div className="row gap-8" style={{ justifyContent: 'flex-end' }}>
+          <div className="row gap-8 end">
             <Button size="sm" onClick={() => setDraft(['', ''])}>초기화</Button><Button size="sm" variant="primary" disabled={!ok} onClick={confirm}>확인</Button>
           </div>
         </div>

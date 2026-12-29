@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { MoreVertical, Pencil, Trash2 } from 'lucide-react'
 import { useStore } from '../store.jsx'
 import { memberName } from '../lib/members.js'
-import { Button, useClickOutside } from './ui.jsx'
+import { useClickOutside } from './hooks.js'
+import { Button } from './ui.jsx'
 
 // 내 메모 오른쪽 위 점 3개 메뉴
 function MemoMenu({ onEdit, onDelete }) {
@@ -40,7 +41,7 @@ function MemoItem({ m, onEdit, onDelete }) {
               if (e.key === 'Escape') setEdit(null)
               else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save() }
             }} />
-          <div className="row gap-8" style={{ justifyContent: 'flex-end' }}>
+          <div className="row gap-8 end">
             <Button size="sm" variant="transparent" onClick={() => setEdit(null)}>취소</Button>
             <Button size="sm" variant="primary" disabled={!edit.trim()} onClick={save}>저장</Button>
           </div>
@@ -58,7 +59,7 @@ export default function Comments({ list = [], onAdd, onReply, onEdit, onDelete, 
   const text = draft ?? own
   const setText = onDraft ?? setOwn
   const input = (
-    <textarea className="textarea memo-input" rows={1} placeholder={placeholder} value={text} onChange={e => setText(e.target.value)}
+    <textarea className="textarea memo-input" rows={1} aria-label="메모" placeholder={placeholder} value={text} onChange={e => setText(e.target.value)}
       onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (text.trim()) { onAdd(text.trim()); setText('') } } }} />
   )
   return (
@@ -69,12 +70,12 @@ export default function Comments({ list = [], onAdd, onReply, onEdit, onDelete, 
           <MemoItem m={c} onEdit={t => onEdit(c.id, null, t)} onDelete={() => onDelete(c.id, null)} />
           {!c.deleted && <button className="reply-btn" onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}>답글</button>}
           {c.replies?.map((r, i) => (
-            <div key={r.id ?? i} className="comment reply" style={{ marginTop: 6 }}>
+            <div key={r.id ?? i} className="comment reply mt-6">
               <MemoItem m={r} onEdit={t => onEdit(c.id, i, t)} onDelete={() => onDelete(c.id, i)} />
             </div>
           ))}
           {replyTo === c.id && !c.deleted && (
-            <input className="input" autoFocus placeholder="답글을 입력하고 Enter로 추가" value={replyText} onChange={e => setReplyText(e.target.value)}
+            <input className="input" autoFocus aria-label="답글" placeholder="답글을 입력하고 Enter로 추가" value={replyText} onChange={e => setReplyText(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && replyText.trim()) { onReply(c.id, replyText.trim()); setReplyText(''); setReplyTo(null) } }} />
           )}
         </div>

@@ -15,16 +15,16 @@ export default function QuestionCard({ q, onChange, onRemove, over, handle, drag
       <div className="col gap-24">
         <div className="col gap-16">
           <div className="col gap-8">
-            <div className="row gap-12" style={{ alignItems: 'flex-start' }}>
-              <textarea className="qcard-title fill" rows={1} readOnly={readOnly} value={q.text} placeholder="질문을 입력하세요"
+            <div className="row gap-12 items-start">
+              <textarea className="qcard-title fill" rows={1} aria-label="질문" readOnly={readOnly} value={q.text} placeholder="질문을 입력하세요"
                 onChange={e => ch(n => { n.text = e.target.value })} />
-              <span className="row gap-8 b2 c-muted" style={{ flex: 'none' }}><ScoreInput value={q.max} max={over ? -1 : 100} disabled={readOnly} onChange={v => ch(n => { n.max = v })} />점</span>
+              <span className="row gap-8 b2 c-muted no-shrink"><ScoreInput label="배점" value={q.max} max={over ? -1 : 100} disabled={readOnly} onChange={v => ch(n => { n.max = v })} />점</span>
             </div>
           </div>
           <div className="tag-row">
             {(q.tags || []).map((t, i) => <span key={i} className="tag">{t}{!readOnly && <button className="hover-only" aria-label="요구조건 빼기" onClick={() => ch(n => { n.tags.splice(i, 1) })}><X size={11} /></button>}</span>)}
             {readOnly ? null : adding
-              ? <input className="input" style={{ width: 160, height: 24 }} autoFocus value={tag} placeholder="요구조건 입력 후 Enter" onChange={e => setTag(e.target.value)}
+              ? <input className="input tag-input" autoFocus aria-label="요구조건" value={tag} placeholder="요구조건 입력 후 Enter" onChange={e => setTag(e.target.value)}
                   onBlur={() => setAdding(false)} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && tag.trim()) { ch(n => { (n.tags ??= []).push(tag.trim()) }); setTag(''); setAdding(false) } }} />
               : <button className="qcard-add" onClick={() => setAdding(true)}>+ 요구조건</button>}
           </div>

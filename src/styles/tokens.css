@@ -26,6 +26,7 @@ textarea { resize: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; font: inherit; } /* 크기는 아래 글자 클래스로 정한다 */
 
 /* 타이포 (size / weight) */
 .h4 { font-size: 24px; font-weight: 600; }

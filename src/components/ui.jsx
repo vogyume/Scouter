@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { ArrowLeft, ChevronDown, Lock, Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useDropdown } from './hooks.js'
 
 export function Button({ variant = 'secondary', size = 'md', block, className = '', children, ...p }) {
   return <button className={`btn ${variant} ${size} ${block ? 'block' : ''} ${className}`} {...p}>{children}</button>
@@ -55,40 +56,30 @@ export function SearchField({ value, onChange, placeholder = '이름으로 검�
   return (
     <div className="search">
       <Search size={14} />
-      <input className="input" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} />
+      <input className="input" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
     </div>
   )
 }
 
-export function useClickOutside(ref, onOut) {
-  useEffect(() => {
-    const h = e => { if (ref.current && !ref.current.contains(e.target)) onOut() }
-    document.addEventListener('mousedown', h)
-    return () => document.removeEventListener('mousedown', h)
-  }, [ref, onOut])
-}
-
 // 입력칸 바로 아래 펼쳐지는 선택 드롭다운
 export function Select({ value, options, onChange, placeholder = '선택하세요', width, size, disabled, label: aria, renderTop, renderBottom }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef()
-  useClickOutside(ref, () => setOpen(false))
+  const { open, setOpen, close, ref, onKeyDown } = useDropdown()
   const cur = options.find(o => (o.value ?? o) === value)
   const label = cur && value !== '' ? (cur.label ?? cur) : null // 값이 빈 항목(미할당)은 안내 문구로 보여준다
   return (
-    <div className={`select ${size || ''}`} ref={ref} style={{ width }}>
-      <button type="button" disabled={disabled} aria-label={aria} className={`select-btn ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}>
+    <div className={`select ${size || ''}`} ref={ref} style={{ width }} onKeyDown={onKeyDown}>
+      <button type="button" disabled={disabled} aria-expanded={open} aria-label={aria && `${aria}: ${label ?? placeholder}`} className={`select-btn ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}>
         {label ? <span>{label}</span> : <span className="ph">{placeholder}</span>}
         <ChevronDown size={14} color="var(--text-subtle)" />
       </button>
       {open && (
         <div className="dropdown">
-          {renderTop?.(() => setOpen(false))}
+          {renderTop?.(close)}
           {options.map(o => {
             const v = o.value ?? o
-            return <button key={v} className={`opt ${v === value ? 'sel' : ''}`} onClick={() => { onChange(v); setOpen(false) }}>{o.label ?? o}</button>
+            return <button key={v} className={`opt ${v === value ? 'sel' : ''}`} aria-current={v === value || undefined} onClick={() => { onChange(v); close() }}>{o.label ?? o}</button>
           })}
-          {renderBottom?.(() => setOpen(false))}
+          {renderBottom?.(close)}
         </div>
       )}
     </div>
@@ -106,9 +97,9 @@ export function Modal({ title, onClose, width = 420, children, footer, popovers 
   return (
     <div className="modal-dim" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className={`modal ${popovers ? 'popovers' : ''}`} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} style={{ width }} onKeyDown={e => { if (e.key === 'Escape') onClose() }}>
-        <div className="row gap-8"><span className="h6 fill">{title}</span><IconButton label="닫기" onClick={onClose}><X size={18} /></IconButton></div>
+        <div className="row gap-8"><h2 className="h6 fill">{title}</h2><IconButton label="닫기" onClick={onClose}><X size={18} /></IconButton></div>
         {children}
-        {footer && <div className="row gap-8" style={{ justifyContent: 'flex-end' }}>{footer}</div>}
+        {footer && <div className="row gap-8 end">{footer}</div>}
       </div>
     </div>
   )
@@ -116,18 +107,16 @@ export function Modal({ title, onClose, width = 420, children, footer, popovers 
 
 // 표 머리글 필터
 export function HeaderFilter({ label, options, value, onChange }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef()
-  useClickOutside(ref, () => setOpen(false))
+  const { open, setOpen, close, ref, onKeyDown } = useDropdown()
   return (
-    <span className="th-filter" ref={ref}>
-      <button className="th-filter-btn" onClick={() => setOpen(o => !o)} style={{ color: value ? 'var(--violet-600)' : undefined }}>
+    <span className="th-filter" ref={ref} onKeyDown={onKeyDown}>
+      <button className={`th-filter-btn ${value ? 'on' : ''}`} aria-expanded={open} aria-label={value ? `${label}: ${value}` : label} onClick={() => setOpen(o => !o)}>
         {value || label}<ChevronDown size={20} strokeWidth={1.6} />
       </button>
       {open && (
         <div className="dropdown">
-          <button className={`opt ${!value ? 'sel' : ''}`} onClick={() => { onChange(''); setOpen(false) }}>전체</button>
-          {options.map(o => <button key={o} className={`opt ${o === value ? 'sel' : ''}`} onClick={() => { onChange(o); setOpen(false) }}>{o}</button>)}
+          <button className={`opt ${!value ? 'sel' : ''}`} aria-current={!value || undefined} onClick={() => { onChange(''); close() }}>전체</button>
+          {options.map(o => <button key={o} className={`opt ${o === value ? 'sel' : ''}`} aria-current={o === value || undefined} onClick={() => { onChange(o); close() }}>{o}</button>)}
         </div>
       )}
     </span>
@@ -138,10 +127,10 @@ export function Chip({ children, onRemove }) {
   return <span className="chip">{children}{onRemove && <button onClick={onRemove} aria-label="빼기"><X size={12} /></button>}</span>
 }
 
-export function ScoreInput({ value, max, onChange, disabled }) {
+export function ScoreInput({ value, max, onChange, disabled, label }) {
   const invalid = value !== '' && value != null && (Number(value) > max || Number(value) < 0)
   return (
-    <input className={`score-input ${invalid ? 'invalid' : ''}`} inputMode="numeric" value={value ?? ''} disabled={disabled}
+    <input className={`score-input ${invalid ? 'invalid' : ''}`} inputMode="numeric" aria-label={label} aria-invalid={invalid || undefined} value={value ?? ''} disabled={disabled}
       onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ''); onChange(v === '' ? '' : Number(v)) }} />
   )
 }
@@ -150,9 +139,9 @@ export function Pager({ page, pages, onChange }) {
   if (pages <= 1) return null
   return (
     <div className="pager">
-      <button disabled={page === 1} onClick={() => onChange(page - 1)}>‹</button>
-      {Array.from({ length: pages }, (_, i) => i + 1).map(p => <button key={p} className={p === page ? 'sel' : ''} onClick={() => onChange(p)}>{p}</button>)}
-      <button disabled={page === pages} onClick={() => onChange(page + 1)}>›</button>
+      <button aria-label="이전 쪽" disabled={page === 1} onClick={() => onChange(page - 1)}>‹</button>
+      {Array.from({ length: pages }, (_, i) => i + 1).map(p => <button key={p} className={p === page ? 'sel' : ''} aria-current={p === page ? 'page' : undefined} onClick={() => onChange(p)}>{p}</button>)}
+      <button aria-label="다음 쪽" disabled={page === pages} onClick={() => onChange(page + 1)}>›</button>
     </div>
   )
 }
@@ -163,8 +152,4 @@ const OUT = ['불합격', '인큐베이팅 탈락']
 export function StatusDot({ status, plain }) {
   const tone = DONE.includes(status) ? 'done' : OUT.includes(status) ? 'out' : ''
   return <span className="status nowrap">{!plain && <span className={`dot ${tone}`} />}{status}</span>
-}
-
-export function AutoTextarea(props) {
-  return <textarea className="textarea" {...props} />
 }

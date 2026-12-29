@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 // 드래그 핸들로 순서를 바꾸는 목록. 끄는 동안 놓을 위치에 보라색 선을 보여준다.
 // render(item, index, { handle, dragging }) — handle 은 핸들 요소에 펼쳐 넣는다.
-export default function SortableList({ items, onMove, render, gap = 12, canDrag = () => true }) {
+export default function SortableList({ items, onMove, render, canDrag = () => true }) {
   const [armed, setArmed] = useState(null) // 핸들을 누른 항목
   const [from, setFrom] = useState(null)
   const [to, setTo] = useState(null) // 놓을 자리 (0..n)
@@ -13,11 +13,11 @@ export default function SortableList({ items, onMove, render, gap = 12, canDrag 
     reset()
   }
   return (
-    <div className="col sortable" style={{ gap }}>
+    <div className="col sortable">
       {items.map((it, i) => {
         const drag = canDrag(it, i)
         return (
-          <div key={it.id ?? i} className="sort-item" style={{ '--gap': `${gap}px` }}
+          <div key={it.id ?? i} className="sort-item"
             draggable={drag && armed === i}
             onDragStart={e => { if (armed !== i) return e.preventDefault(); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); setFrom(i) }}
             onDragEnd={reset}

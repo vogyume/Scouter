@@ -5,7 +5,7 @@ import { Badge, Button, resultColor } from './ui.jsx'
 export default function DecisionPanel({ stage, results, options, evaluatorCount, average, max, finalResult, rejected, onDecide, onUndo }) {
   return (
     <>
-      <div className="col gap-12"><span className="h7">평가 현황</span>
+      <div className="col gap-12"><h2 className="h7">평가 현황</h2>
         <div className="row b2"><span className="fill r">제출한 평가자</span><span className="c-violet m">{results.length} / {evaluatorCount}명</span></div>
         <div className="row b2"><span className="fill r">평균 점수</span><span className="c-violet m">{average} / {max}점</span></div>
         <div className="row gap-6">{options.map(r => <Badge key={r} color={resultColor(r)}>{r} {results.filter(x => x === r).length}</Badge>)}</div>
