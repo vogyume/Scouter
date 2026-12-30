@@ -1,4 +1,4 @@
-import { isDecided, ivStatus } from './interview.js'
+import { canInterview, isDecided, ivStatus } from './interview.js'
 import { docEvalOf } from './evaluation.js'
 
 export const statusOf = (state, applicant, stage) =>
@@ -31,7 +31,7 @@ const interviewAction = (state, applicant, me) => {
   if (isDecided(applicant.status.면접)) return { label: '평가 보기', to }
   if (record?.evals?.[me]?.submitted) return { label: '평가 수정', to }
   if (record?.ended) return { label: '면접 평가', to }
-  if (state.questionnaireSaved[applicant.id] || record) return { label: '면접 진행', to }
+  if (canInterview(state, applicant)) return { label: '면접 진행', to }
   return { label: '질문지 설계', to: `/applicants/${applicant.id}/questionnaire` }
 }
 

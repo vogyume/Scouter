@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import { getAnswers, getQuestions } from '../../api/forms.js'
@@ -7,13 +8,16 @@ import { BackLink } from '../../components/ui/index.js'
 import InfoBar from '../../components/InfoBar.jsx'
 import PeerList from '../../components/PeerList.jsx'
 import QaComments from '../../components/QaComments.jsx'
+import DocEvalSkeleton from './DocEvalSkeleton.jsx'
 import EvalPanel from './EvalPanel.jsx'
 
 export default function DocEval() {
   const { id, stage } = useParams()
   const navigate = useNavigate()
   const { state, api, session } = useStore()
+  const loading = useLoading()
   const applicant = state.applicants.find(x => x.id === id)
+  if (loading) return <DocEvalSkeleton stage={stage} />
   if (!applicant) return <div className="empty">지원자를 찾을 수 없어요</div>
 
   const memoKey = evalKey(id, stage)

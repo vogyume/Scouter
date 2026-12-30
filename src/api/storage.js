@@ -1,12 +1,14 @@
 import * as mock from '../data/mock.js'
 import { freezeClosed } from '../lib/interview.js'
 import { initialState } from './initialState.js'
+import { PREVIEW, emptyState } from './preview.js'
 
 // localStorage 저장. 서버 연결 시 삭제
 const KEY = 'scouter-draft-v2'
 
 // 저장 실패 시 false
 export function saveState(state) {
+  if (PREVIEW === 'empty') return true
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
     return true
@@ -17,6 +19,7 @@ export function saveState(state) {
 export const clearState = () => localStorage.removeItem(KEY)
 
 export function loadState() {
+  if (PREVIEW === 'empty') return emptyState()
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {

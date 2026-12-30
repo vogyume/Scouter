@@ -1,13 +1,23 @@
 import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
-import { emptyRecord, firstQuestionId, isClosed, isDecided, ivStatus, sectionsOf } from '../../lib/interview.js'
+import {
+  canInterview,
+  emptyRecord,
+  firstQuestionId,
+  isClosed,
+  isDecided,
+  ivStatus,
+  sectionsOf,
+} from '../../lib/interview.js'
 import { BackLink, Badge } from '../../components/ui/index.js'
 import { resultColor } from '../../lib/evaluation.js'
 import Chat from '../../components/Chat.jsx'
 import InfoBar from '../../components/InfoBar.jsx'
 import EvalPanel from './EvalPanel.jsx'
+import InterviewSkeleton from './InterviewSkeleton.jsx'
 import QuestionPanel from './QuestionPanel.jsx'
 import SourcePanel from './SourcePanel.jsx'
 
@@ -15,12 +25,17 @@ import SourcePanel from './SourcePanel.jsx'
 export default function Interview() {
   const { id } = useParams()
   const { state, api } = useStore()
+  const loading = useLoading()
   const applicant = state.applicants.find(x => x.id === id)
-  const starting = !!applicant && !state.records[id] && !isClosed(state, applicant)
+  const ready = !loading && !!applicant && canInterview(state, applicant)
+  const starting = ready && !state.records[id] && !isClosed(state, applicant)
   useEffect(() => {
     if (starting) api.interviews.start(id)
   }, [starting, id, api])
+  if (loading) return <InterviewSkeleton />
   if (!applicant) return <div className="empty">지원자를 찾을 수 없어요</div>
+  // 질문지를 저장하기 전에 주소로 바로 들어온 경우
+  if (!ready) return <Navigate to={`/applicants/${id}/questionnaire`} replace />
 
   const sections = sectionsOf(state, applicant)
   const questions = sections.flatMap(s => s.questions.map(q => ({ ...q, section: s.name })))

@@ -12,13 +12,13 @@ import ScoringPanel from './ScoringPanel.jsx'
 
 // HR이 등록한 항목 (보기 전용)
 const HR_SECTIONS = ['pre', 'intro', 'outro', 'end']
+const SCRIPT_SECTIONS = ['pre', 'end']
 
 const countLabel = section => {
   if (section.key === 'personal') return '—'
   if (section.key === 'part') return '파트별'
-  if (['pre', 'end'].includes(section.key)) return ''
-  const count = section.questions.filter(q => section.key !== 'culture' || q.on).length
-  return section.key === 'culture' || count ? `${count}개` : ''
+  if (SCRIPT_SECTIONS.includes(section.key)) return ''
+  return `${section.questions.filter(q => section.key !== 'culture' || q.on).length}개`
 }
 
 export default function CommonQuestions() {
@@ -27,10 +27,13 @@ export default function CommonQuestions() {
   const [selectedKey, setSelectedKey] = useState('part')
   const section = sections.find(s => s.key === selectedKey)
   const isHr = HR_SECTIONS.includes(selectedKey)
+  const isScript = SCRIPT_SECTIONS.includes(selectedKey)
   const isCulture = selectedKey === 'culture'
+  const notRegistered = (isHr || isCulture) && section.questions.length === 0
 
-  const cultureCount = sections.find(s => s.key === 'culture').questions.filter(q => q.on).length
-  const cultureShort = cultureCount < MIN_CULTURE
+  const cultureQuestions = sections.find(s => s.key === 'culture').questions
+  const cultureCount = cultureQuestions.filter(q => q.on).length
+  const cultureShort = cultureQuestions.length > 0 && cultureCount < MIN_CULTURE
   const used = sumMax(section.questions.filter(q => !isCulture || q.on))
   const budget = isCulture || selectedKey === 'part' ? scoring[selectedKey] : null
 
@@ -77,8 +80,13 @@ export default function CommonQuestions() {
                 </span>
               )}
             </div>
-            {isHr && <span className="c-subtle">HR이 어드민에서 등록한 내용입니다.</span>}
-            {isCulture && (
+            {notRegistered && (
+              <span className="c-subtle">
+                HR이 어드민에서 {isScript ? '멘트를' : '질문을'} 등록하면 이곳에 표시됩니다.
+              </span>
+            )}
+            {isHr && !notRegistered && <span className="c-subtle">HR이 어드민에서 등록한 내용입니다.</span>}
+            {isCulture && !notRegistered && (
               <span className="c-subtle">
                 {section.questions.length}개의 후보 중 {MIN_CULTURE}개 이상을 선택해 주세요.
               </span>
@@ -94,7 +102,13 @@ export default function CommonQuestions() {
           {selectedKey === 'personal' && (
             <div className="empty">지원자 개인 질문은 지원자별 [질문지 설계]에서 만들어요.</div>
           )}
-          {isHr && (
+          {notRegistered && (
+            <div className="empty">
+              등록된 {section.name}
+              {isScript ? '가' : '이'} 없어요
+            </div>
+          )}
+          {isHr && !notRegistered && (
             <div className="col gap-12">
               {section.questions.map(question => (
                 <div key={question.id} className={`card hr-card ${question.script ? 'script' : ''}`}>
@@ -103,7 +117,7 @@ export default function CommonQuestions() {
               ))}
             </div>
           )}
-          {isCulture && <CultureQuestions questions={section.questions} locked={locked} />}
+          {isCulture && !notRegistered && <CultureQuestions questions={section.questions} locked={locked} />}
           {selectedKey === 'part' && <PartQuestions questions={section.questions} locked={locked} />}
         </section>
         <ScoringPanel scoring={scoring} locked={locked} cultureShort={cultureShort} />

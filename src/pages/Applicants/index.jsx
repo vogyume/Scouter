@@ -1,19 +1,22 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ListChecks } from 'lucide-react'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import { getPastApplicants } from '../../api/applicants.js'
 import { PARTS, STAGES, STATUS_OPTS } from '../../constants/recruiting.js'
 import { filterApplicants } from '../../lib/applicants.js'
-import { Button, ChipTabs, HeaderFilter, Pager, SearchField } from '../../components/ui/index.js'
+import { Button, ChipTabs, EmptyRow, HeaderFilter, Pager, SearchField } from '../../components/ui/index.js'
 import ApplicantRow from './ApplicantRow.jsx'
+import ApplicantSkeletons from './ApplicantSkeletons.jsx'
 import QuestionSetting from './QuestionSetting.jsx'
 
 const PAGE_SIZE = 10
 
 export default function Applicants() {
   const { state, session } = useStore()
+  const loading = useLoading()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const stage = STAGES.includes(searchParams.get('tab')) ? searchParams.get('tab') : '서류'
@@ -35,7 +38,8 @@ export default function Applicants() {
     return filterApplicants(state, applicants, { stage, name, part, status })
   }, [state, readOnly, semester, stage, name, status, part])
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
-  const visibleRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const visibleRows = loading ? [] : rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const isFiltered = !!(name || part || status)
 
   const changeStage = tab => {
     setSearchParams(readOnly ? { tab, sem: semester } : { tab })
@@ -53,7 +57,7 @@ export default function Applicants() {
   return (
     <div className="page">
       <div className="page-header">
-        <PageTitle title="지원자" />
+        <PageTitle title="지원자" loading={loading} />
       </div>
       <div className="col gap-20 applicant-list">
         <ChipTabs label="전형" tabs={STAGES} value={stage} onChange={changeStage} />
@@ -89,7 +93,7 @@ export default function Applicants() {
               <thead>
                 <tr>
                   <th scope="col" className="l">
-                    지원자 목록 · {rows.length}명
+                    지원자 목록{!loading && ` · ${rows.length}명`}
                   </th>
                   {isInterview ? (
                     <th scope="col">학번</th>
@@ -120,20 +124,17 @@ export default function Applicants() {
                 </tr>
               </thead>
               <tbody>
+                {loading && <ApplicantSkeletons stage={stage} />}
                 {visibleRows.map(applicant => (
                   <ApplicantRow key={applicant.id} applicant={applicant} stage={stage} readOnly={readOnly} />
                 ))}
-                {visibleRows.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="t-empty">
-                      조건에 맞는 지원자가 없어요
-                    </td>
-                  </tr>
+                {!loading && visibleRows.length === 0 && (
+                  <EmptyRow colSpan={6}>{isFiltered ? '조건에 맞는 지원자가 없어요' : '아직 지원자가 없어요'}</EmptyRow>
                 )}
               </tbody>
             </table>
           </div>
-          <Pager page={page} pages={pageCount} onChange={setPage} />
+          {!loading && <Pager page={page} pages={pageCount} onChange={setPage} />}
         </section>
       </div>
     </div>

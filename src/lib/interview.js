@@ -33,6 +33,10 @@ export const sectionsOf = (state, applicant) => {
   const saved = state.records[applicant.id]?.sections
   return saved ? written(saved) : buildSections(state, applicant)
 }
+// 질문지를 저장해야 면접을 진행할 수 있다
+export const canInterview = (state, applicant) =>
+  (isClosed(state, applicant) || !!state.records[applicant.id] || !!state.questionnaireSaved[applicant.id]) &&
+  sectionsOf(state, applicant).some(section => section.questions.length > 0)
 export const firstQuestionId = sections => sections.flatMap(x => x.questions).find(q => !q.script)?.id
 export const emptyRecord = cur => ({ ended: false, cur, seen: [], chat: [], comments: {}, evals: {} })
 

@@ -47,6 +47,18 @@
   text-align: center;
   height: 120px;
   color: var(--text-subtle);
+  overflow: visible;
+  white-space: normal;
+  word-break: keep-all;
+}
+/* 표가 가로로 스크롤되어도 안내는 화면 가운데에 둔다 */
+.table-scroll:has(.t-empty) {
+  container-type: inline-size;
+}
+.t-empty > div {
+  position: sticky;
+  left: 0;
+  width: calc(100cqw - 16px);
 }
 .table .t-status {
   padding-left: 12px;

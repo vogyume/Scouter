@@ -1,20 +1,50 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
+import { useLoading } from '../store/useLoading.js'
 import { useStore } from '../store/useStore.js'
 import PageTitle from '../components/PageTitle.jsx'
-import { Button, IconButton, Modal, SearchField } from '../components/ui/index.js'
+import { Button, EmptyRow, IconButton, Modal, SearchField, Skeleton, SkeletonRows } from '../components/ui/index.js'
+
+const SUBJECT_WIDTHS = [164, 186, 135]
+
+function TemplateSkeletons() {
+  return (
+    <SkeletonRows count={3}>
+      {i => (
+        <>
+          <td className="l">
+            <Skeleton width={125} />
+          </td>
+          <td className="l">
+            <Skeleton width={SUBJECT_WIDTHS[i]} />
+          </td>
+          <td>
+            <Skeleton width={72} />
+          </td>
+          <td>
+            <div className="row gap-4 end">
+              <Skeleton width={142} height={28} radius="sm" />
+              <Skeleton width={24} height={24} />
+            </div>
+          </td>
+        </>
+      )}
+    </SkeletonRows>
+  )
+}
 
 export default function TemplateList() {
   const { state, api, toast } = useStore()
+  const loading = useLoading()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [removing, setRemoving] = useState(null) // 삭제 확인 중인 템플릿
-  const rows = state.templates.filter(t => !query || t.name.includes(query))
+  const rows = (loading ? [] : state.templates).filter(t => !query || t.name.includes(query))
   return (
     <div className="page mail-page">
       <div className="page-header">
-        <PageTitle title="템플릿" />
+        <PageTitle title="템플릿" loading={loading} />
       </div>
       <section className="panel pad-24">
         <div className="row gap-8 list-tools">
@@ -30,7 +60,7 @@ export default function TemplateList() {
             <thead>
               <tr>
                 <th scope="col" className="l">
-                  템플릿 목록 · {rows.length}개
+                  템플릿 목록{!loading && ` · ${rows.length}개`}
                 </th>
                 <th scope="col" className="l">
                   메일 제목
@@ -40,6 +70,7 @@ export default function TemplateList() {
               </tr>
             </thead>
             <tbody>
+              {loading && <TemplateSkeletons />}
               {rows.map(template => (
                 // 키보드로 행을 여는 버튼. 클릭은 행으로 전달된다
                 <tr
@@ -65,6 +96,13 @@ export default function TemplateList() {
                   </td>
                 </tr>
               ))}
+              {!loading && rows.length === 0 && (
+                <EmptyRow colSpan={4}>
+                  {query
+                    ? '조건에 맞는 템플릿이 없어요'
+                    : '아직 템플릿이 없어요. 오른쪽 위 [템플릿 생성]으로 만들어 보세요.'}
+                </EmptyRow>
+              )}
             </tbody>
           </table>
         </div>

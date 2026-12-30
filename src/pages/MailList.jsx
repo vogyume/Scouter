@@ -1,27 +1,56 @@
 import { Fragment, useState } from 'react'
 import { PenLine } from 'lucide-react'
+import { useLoading } from '../store/useLoading.js'
 import { useStore } from '../store/useStore.js'
 import PageTitle from '../components/PageTitle.jsx'
-import { Badge, Button, ChipTabs, SearchField } from '../components/ui/index.js'
+import { Badge, Button, ChipTabs, EmptyRow, SearchField, Skeleton, SkeletonRows } from '../components/ui/index.js'
 import TemplatePicker from '../components/TemplatePicker.jsx'
 
 const TABS = ['전체', '예약', '발송', '실패']
 const statusColor = s => (s === '실패' ? 'red' : s === '예약' ? 'grey' : 'violet')
 
+const SUBJECT_WIDTHS = [180, 135, 177, 135]
+const TO_WIDTHS = [154, 100, 47, 116]
+
+function MailSkeletons() {
+  return (
+    <SkeletonRows count={4}>
+      {i => (
+        <>
+          <td className="l">
+            <Skeleton width={SUBJECT_WIDTHS[i]} />
+          </td>
+          <td className="l">
+            <Skeleton width={TO_WIDTHS[i]} />
+          </td>
+          <td>
+            <Skeleton width={34} height={24} />
+          </td>
+          <td>
+            <Skeleton width={110} />
+          </td>
+          <td />
+        </>
+      )}
+    </SkeletonRows>
+  )
+}
+
 export default function MailList() {
   const { state, api, toast } = useStore()
+  const loading = useLoading()
   const [picking, setPicking] = useState(false)
   const [tab, setTab] = useState('전체')
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState(null)
-  const rows = state.sent
+  const rows = (loading ? [] : state.sent)
     .filter(m => tab === '전체' || m.status === tab)
     .filter(m => !query || m.subject.includes(query))
 
   return (
     <div className="page mail-page">
       <div className="page-header">
-        <PageTitle title="발송" />
+        <PageTitle title="발송" loading={loading} />
       </div>
       <ChipTabs label="메일 상태" tabs={TABS} value={tab} onChange={setTab} />
       <section className="panel pad-24">
@@ -38,7 +67,7 @@ export default function MailList() {
             <thead>
               <tr>
                 <th scope="col" className="l">
-                  메일 목록 · {rows.length}건
+                  메일 목록{!loading && ` · ${rows.length}건`}
                 </th>
                 <th scope="col" className="l">
                   받는 사람
@@ -49,6 +78,7 @@ export default function MailList() {
               </tr>
             </thead>
             <tbody>
+              {loading && <MailSkeletons />}
               {rows.map(mail => (
                 <Fragment key={mail.id}>
                   {/* 키보드로 행을 여는 버튼. 클릭은 행으로 전달된다 */}
@@ -111,13 +141,7 @@ export default function MailList() {
                   )}
                 </Fragment>
               ))}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="t-empty">
-                    메일이 없어요
-                  </td>
-                </tr>
-              )}
+              {!loading && rows.length === 0 && <EmptyRow colSpan={5}>메일이 없어요</EmptyRow>}
             </tbody>
           </table>
         </div>
