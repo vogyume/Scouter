@@ -1,21 +1,12 @@
 import PageTitle from '../../components/PageTitle.jsx'
+import AnswerSkeletons from '../../components/AnswerSkeletons.jsx'
 import InfoBar from '../../components/InfoBar.jsx'
+import PeerListSkeleton from '../../components/PeerListSkeleton.jsx'
 import { BackLink, Button, Skeleton, UnderTabs } from '../../components/ui/index.js'
 import { EVAL_TABS } from '../../constants/recruiting.js'
 
-// 막대 폭은 시안의 예시 값. answer는 문단마다 줄 폭
+// 막대 폭은 시안의 예시 값
 const INFO = { 이름: 43, 학번: 67, 학과: 61, '현재 학기': 67, 출생년도: 42, 지원일: 81 }
-const QUESTIONS = [
-  {
-    title: 470,
-    answer: [
-      [560, 500],
-      [600, 420],
-    ],
-  },
-  { title: 430, answer: [[590, 540], [380]] },
-  { title: 390, answer: [[230]] },
-]
 
 export default function DocEvalSkeleton({ stage }) {
   return (
@@ -29,46 +20,9 @@ export default function DocEvalSkeleton({ stage }) {
         />
       </div>
       <div className="body-row stretch eval-row" inert>
-        <section className="panel list-panel">
-          <div className="list-title">
-            <h2 className="b1 bd">지원자</h2>
-            <span className="cap">
-              <Skeleton width={52} />
-            </span>
-          </div>
-          <div className="list-divider" />
-          <div className="list-items">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="list-item">
-                <Skeleton width={48} />
-              </div>
-            ))}
-          </div>
-        </section>
+        <PeerListSkeleton />
         <section className="panel fill answer-panel">
-          <div className="col gap-48">
-            {QUESTIONS.map(({ title, answer }) => (
-              <div key={title} className="qa">
-                <Skeleton width={24} height={24} />
-                <div className="col gap-16 fill">
-                  <div className="h7">
-                    <Skeleton width={title} height={16} />
-                  </div>
-                  <div className="answer">
-                    {answer.map(lines => (
-                      <p key={lines[0]} className="col">
-                        {lines.map(width => (
-                          <span key={width}>
-                            <Skeleton width={width} />
-                          </span>
-                        ))}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <AnswerSkeletons />
         </section>
         <section className="panel side-panel gap-28 min-w-0">
           <UnderTabs label="평가" tabs={EVAL_TABS} value={EVAL_TABS[0]} locked={EVAL_TABS.slice(1)} />

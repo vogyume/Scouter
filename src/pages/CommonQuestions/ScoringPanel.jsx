@@ -1,8 +1,6 @@
 import { useStore } from '../../store/useStore.js'
 import { Button, ScoreInput } from '../../components/ui/index.js'
-import { MIN_CULTURE } from '../../constants/recruiting.js'
-
-const SCORE_LABELS = { culture: '컬처핏 질문', part: '파트 공통 질문', personal: '개인 질문' }
+import { MIN_CULTURE, SCORE_LABELS } from '../../constants/recruiting.js'
 
 export default function ScoringPanel({ scoring, locked, cultureShort }) {
   const { api, toast } = useStore()

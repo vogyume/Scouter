@@ -2,12 +2,17 @@ import { CalendarCheck, ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import { INTERVIEW_MINS, PART_COLORS } from '../constants/recruiting.js'
 import { DOW, addDays, dayKey, hm, koDay, koHour, koRange, todayKey, weekStart } from '../lib/date.js'
 import { minutesOf, withLanes } from '../lib/schedule.js'
+import { Skeleton } from './ui/index.js'
 
 // 08시 ~ 23시, 한 시간 64px
 const FROM = 8
 const TO = 23
 const HOUR = 64
 const colorOf = part => PART_COLORS[part] ?? 'var(--grey-500)'
+
+// 불러오는 중 막대 자리. 월별은 둘째 · 셋째 주 월 · 수 · 금, 주별은 요일마다 시작 시각
+const MONTH_SKELETONS = [8, 10, 12, 15, 17, 19]
+const WEEK_SKELETONS = [[], [10], [15], [11, 16], [14], [10, 17], []]
 
 export function CalNav({ title, onMove }) {
   return (
@@ -44,6 +49,48 @@ function EventInfo({ ev: event, day, up, hint }) {
   )
 }
 
+function WeekHours() {
+  return (
+    <div className="week-hours">
+      {Array.from({ length: TO - FROM }, (_, i) => (
+        <span key={i} style={{ top: i * HOUR }}>
+          {koHour(FROM + i)}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+const dayLabel = day => `${day.getMonth() + 1}.${day.getDate()} (${DOW[day.getDay()]})`
+
+// 불러오는 중인 시간표. 보여줄 주가 정해지기 전이면 start 없이 쓴다
+export function WeekSkeleton({ start }) {
+  return (
+    <div className="week-scroll">
+      <div className="week">
+        <div className="week-head">
+          <span />
+          {DOW.map((dow, i) => (
+            <span key={dow}>{start ? dayLabel(addDays(start, i)) : <Skeleton width={60} />}</span>
+          ))}
+        </div>
+        <div className="week-body" style={{ height: (TO - FROM) * HOUR }}>
+          <WeekHours />
+          {DOW.map((dow, i) => (
+            <div key={dow} className="week-day">
+              {WEEK_SKELETONS[i].map(hour => (
+                <span key={hour} className="week-ev-skeleton" style={{ top: (hour - FROM) * HOUR + 1 }}>
+                  <Skeleton width="100%" height={(INTERVIEW_MINS / 60) * HOUR - 2} radius="sm" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // 주별 시간표. onPick이 있으면 빈칸을 선택할 수 있다
 export function WeekGrid({ start, events, hopes = [], hopeOnly, onPick, onEvent }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
@@ -56,18 +103,12 @@ export function WeekGrid({ start, events, hopes = [], hopeOnly, onPick, onEvent 
           <span />
           {days.map(day => (
             <span key={day} className={dayKey(day) === today ? 'c-violet' : ''}>
-              {day.getMonth() + 1}.{day.getDate()} ({DOW[day.getDay()]})
+              {dayLabel(day)}
             </span>
           ))}
         </div>
         <div className="week-body" style={{ height: (TO - FROM) * HOUR }}>
-          <div className="week-hours">
-            {Array.from({ length: TO - FROM }, (_, i) => (
-              <span key={i} style={{ top: i * HOUR }}>
-                {koHour(FROM + i)}
-              </span>
-            ))}
-          </div>
+          <WeekHours />
           {days.map((day, dayIndex) => {
             const key = dayKey(day)
             return (
@@ -121,7 +162,7 @@ export function WeekGrid({ start, events, hopes = [], hopeOnly, onPick, onEvent 
   )
 }
 
-export function MonthGrid({ month, events }) {
+export function MonthGrid({ month, events, loading }) {
   const first = weekStart(month)
   const last = new Date(month.getFullYear(), month.getMonth() + 1, 0)
   const weeks = Math.ceil((month.getDay() + last.getDate()) / 7)
@@ -144,6 +185,11 @@ export function MonthGrid({ month, events }) {
                 {date.getDate()}
                 {key === today && ' 오늘'}
               </span>
+              {loading && MONTH_SKELETONS.includes(i) && (
+                <span className="month-ev" inert>
+                  <Skeleton width={110} />
+                </span>
+              )}
               {events
                 .filter(e => e.at.startsWith(key))
                 .sort((a, b) => a.at.localeCompare(b.at))

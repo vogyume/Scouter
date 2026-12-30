@@ -14,6 +14,8 @@ export const PART_COLORS = {
   디자인: 'var(--purple-400)',
 }
 export const INTERVIEW_MINS = 60
+// 면접 배점 항목
+export const SCORE_LABELS = { culture: '컬처핏 질문', part: '파트 공통 질문', personal: '개인 질문' }
 
 // 전형별 심사 상태
 // 서류: 심사 중 → 합격/불합격

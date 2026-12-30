@@ -53,6 +53,9 @@
   padding: 12px 0;
   min-height: 300px;
 }
+.mail-skeleton + .mail-skeleton {
+  margin-top: 1.9em;
+}
 .var-chip {
   display: inline-flex;
   align-items: center;

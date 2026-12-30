@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { X } from 'lucide-react'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import { BackLink, Button } from '../../components/ui/index.js'
@@ -8,6 +9,7 @@ import MailEditor from '../../components/MailEditor.jsx'
 import VarPanel from '../../components/VarPanel.jsx'
 import { hm, monthDay } from '../../lib/date.js'
 import { memberName } from '../../lib/members.js'
+import MailComposeSkeleton from './MailComposeSkeleton.jsx'
 import MailText from './MailText.jsx'
 import Recipients from './Recipients.jsx'
 import ReserveModal from './ReserveModal.jsx'
@@ -19,9 +21,7 @@ import { useMailDraft } from './useMailDraft.js'
 
 const NEED_SCHEDULE = '면접 일정 및 장소를 먼저 등록해 주세요.'
 
-// mode: send(메일 작성) | template(템플릿 작성)
-export default function MailCompose({ mode }) {
-  const isTemplate = mode === 'template'
+function MailCompose({ isTemplate }) {
   const { state, session, toast } = useStore()
   const navigate = useNavigate()
   const mail = useMailDraft(isTemplate)
@@ -239,4 +239,13 @@ export default function MailCompose({ mode }) {
       {reserving && <ReserveModal count={to.length} onClose={() => setReserving(false)} onReserve={send} />}
     </div>
   )
+}
+
+// mode: send(메일 작성) | template(템플릿 작성)
+export default function MailComposePage({ mode }) {
+  const [searchParams] = useSearchParams()
+  const loading = useLoading()
+  const isTemplate = mode === 'template'
+  if (!loading) return <MailCompose isTemplate={isTemplate} />
+  return <MailComposeSkeleton isTemplate={isTemplate} filled={searchParams.has(isTemplate ? 'id' : 'tpl')} />
 }

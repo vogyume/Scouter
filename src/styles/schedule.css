@@ -183,6 +183,11 @@
   background: color-mix(in srgb, var(--ev) 18%, var(--white));
   color: var(--text-muted);
 }
+.week-ev-skeleton {
+  position: absolute;
+  left: 1px;
+  right: 2px;
+}
 .week-ev:hover,
 .week-ev:focus-visible,
 .month-ev:hover,

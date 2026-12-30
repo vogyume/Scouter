@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import InfoBar from '../../components/InfoBar.jsx'
@@ -6,6 +7,7 @@ import { BackLink } from '../../components/ui/index.js'
 import { MIN_CULTURE } from '../../constants/recruiting.js'
 import { sumMax } from '../../lib/evaluation.js'
 import { isClosed } from '../../lib/interview.js'
+import CommonQuestionsSkeleton from './CommonQuestionsSkeleton.jsx'
 import CultureQuestions from './CultureQuestions.jsx'
 import PartQuestions from './PartQuestions.jsx'
 import ScoringPanel from './ScoringPanel.jsx'
@@ -23,8 +25,11 @@ const countLabel = section => {
 
 export default function CommonQuestions() {
   const { state, session } = useStore()
-  const { sections, scoring } = state
+  const loading = useLoading()
   const [selectedKey, setSelectedKey] = useState('part')
+  if (loading) return <CommonQuestionsSkeleton />
+
+  const { sections, scoring } = state
   const section = sections.find(s => s.key === selectedKey)
   const isHr = HR_SECTIONS.includes(selectedKey)
   const isScript = SCRIPT_SECTIONS.includes(selectedKey)

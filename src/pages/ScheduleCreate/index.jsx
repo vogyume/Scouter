@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Check, Sparkles } from 'lucide-react'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import { addDays, koDay } from '../../lib/date.js'
 import { BackLink, Button, Segmented, Select } from '../../components/ui/index.js'
 import { CalNav, WeekGrid } from '../../components/Calendar.jsx'
+import ScheduleCreateSkeleton from './ScheduleCreateSkeleton.jsx'
 import { useScheduleDraft } from './useScheduleDraft.js'
 
-export default function ScheduleCreate() {
+function ScheduleCreate({ applicantId, backTo }) {
   const { session, toast } = useStore()
-  const [searchParams] = useSearchParams()
-  const schedule = useScheduleDraft(searchParams.get('applicant'))
+  const schedule = useScheduleDraft(applicantId)
   const { parts, part, people, selected, hopes, start, events } = schedule
   const [mode, setMode] = useState('전체')
 
@@ -38,9 +39,7 @@ export default function ScheduleCreate() {
     <div className="page">
       <div className="page-header flush gap-8">
         <PageTitle hidden title="면접 일정 생성" />
-        <BackLink to={searchParams.get('from') === 'applicants' ? '/applicants?tab=면접' : '/schedules'}>
-          뒤로가기
-        </BackLink>
+        <BackLink to={backTo}>뒤로가기</BackLink>
         <span className="spacer" />
         <Button variant="subprimary" disabled={!people.length} onClick={assignAll}>
           <Sparkles size={16} />
@@ -127,4 +126,12 @@ export default function ScheduleCreate() {
       </div>
     </div>
   )
+}
+
+export default function ScheduleCreatePage() {
+  const [searchParams] = useSearchParams()
+  const loading = useLoading()
+  const backTo = searchParams.get('from') === 'applicants' ? '/applicants?tab=면접' : '/schedules'
+  if (loading) return <ScheduleCreateSkeleton backTo={backTo} />
+  return <ScheduleCreate applicantId={searchParams.get('applicant')} backTo={backTo} />
 }

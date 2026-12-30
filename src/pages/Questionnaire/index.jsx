@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import InfoBar from '../../components/InfoBar.jsx'
@@ -12,6 +13,7 @@ import { evalKey } from '../../lib/evaluation.js'
 import { isClosed } from '../../lib/interview.js'
 import ClosedPanel from './ClosedPanel.jsx'
 import PersonalQuestions from './PersonalQuestions.jsx'
+import QuestionnaireSkeleton from './QuestionnaireSkeleton.jsx'
 
 const MEMO_STAGES = { 지원서: '서류', 과제: '과제' }
 
@@ -19,8 +21,11 @@ export default function Questionnaire() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { state, api } = useStore()
+  const loading = useLoading()
   const [tab, setTab] = useState('지원서')
   const [draft, setDraft] = useState('')
+  if (loading) return <QuestionnaireSkeleton />
+
   const applicant = state.applicants.find(a => a.id === id)
   if (!applicant) return <div className="empty">지원자를 찾을 수 없어요</div>
 

@@ -1,27 +1,29 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
+import { useLoading } from '../store/useLoading.js'
 import { useStore } from '../store/useStore.js'
 import PageTitle from '../components/PageTitle.jsx'
 import { PART_COLORS } from '../constants/recruiting.js'
 import { addDays, koDay, startOfDay, weekStart } from '../lib/date.js'
 import { toEvent } from '../lib/schedule.js'
 import { Button, Segmented } from '../components/ui/index.js'
-import { CalNav, MonthGrid, WeekGrid } from '../components/Calendar.jsx'
+import { CalNav, MonthGrid, WeekGrid, WeekSkeleton } from '../components/Calendar.jsx'
 
 export default function Schedules() {
   const { state } = useStore()
   const navigate = useNavigate()
+  const loading = useLoading()
   const [view, setView] = useState('월별')
   const [day, setDay] = useState(() => startOfDay(new Date()))
-  const events = state.applicants.filter(a => a.status.면접 && a.interviewAt).map(toEvent)
+  const events = loading ? [] : state.applicants.filter(a => a.status.면접 && a.interviewAt).map(toEvent)
   const month = new Date(day.getFullYear(), day.getMonth(), 1)
   const start = weekStart(day)
   const move = n => setDay(view === '월별' ? new Date(day.getFullYear(), day.getMonth() + n, 1) : addDays(day, n * 7))
   return (
     <div className="page">
       <div className="page-header flush">
-        <PageTitle title="면접 일정" />
+        <PageTitle title="면접 일정" loading={loading} />
         <span className="spacer" />
         <Button variant="primary" onClick={() => navigate('/schedules/new')}>
           <Plus size={16} />
@@ -54,7 +56,8 @@ export default function Schedules() {
             </span>
           ))}
         </div>
-        {view === '월별' ? <MonthGrid month={month} events={events} /> : <WeekGrid start={start} events={events} />}
+        {view === '월별' && <MonthGrid month={month} events={events} loading={loading} />}
+        {view === '주별' && (loading ? <WeekSkeleton start={start} /> : <WeekGrid start={start} events={events} />)}
       </section>
     </div>
   )

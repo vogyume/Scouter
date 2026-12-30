@@ -1,23 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
+import { useLoading } from '../../store/useLoading.js'
 import { useStore } from '../../store/useStore.js'
 import PageTitle from '../../components/PageTitle.jsx'
 import { STAGES } from '../../constants/recruiting.js'
 import { newId } from '../../lib/list.js'
 import { Badge, Button, ChipTabs, Switch } from '../../components/ui/index.js'
+import DesignSkeleton from './DesignSkeleton.jsx'
 import ScoreSheet from './ScoreSheet.jsx'
+import Section from './Section.jsx'
 import StageItem from './StageItem.jsx'
-
-const SECTIONS = {
-  target: '1. 타겟',
-  jd: '2. JD',
-  stages: '3. 전형 구성',
-  items: '4. 전형별 평가항목 · 질문',
-  sheet: '5. 평가표',
-}
-const TARGET_FIELDS = { who: '선발하고 싶은 사람', skill: '필요한 역량', exp: '기대하는 경험', attitude: '태도' }
-const JD_FIELDS = { role: '역할', activity: '주요 활동', qualification: '지원 자격', preferred: '우대 사항' }
+import Toc from './Toc.jsx'
+import { JD_FIELDS, TARGET_FIELDS } from './sections.js'
 
 function FieldGrid({ fields, values, onChange }) {
   return (
@@ -32,7 +27,7 @@ function FieldGrid({ fields, values, onChange }) {
   )
 }
 
-export default function Design() {
+function Design() {
   const { state, api, toast } = useStore()
   const design = state.design
   const edit = api.design.edit
@@ -81,19 +76,15 @@ export default function Design() {
     })
 
   const renderSection = (id, content, action) => (
-    <section
+    <Section
+      id={id}
+      action={action}
       ref={el => {
         sectionRefs.current[id] = el
       }}
-      data-sec={id}
-      className="panel pad-32 col gap-16 design-sec"
     >
-      <div className="row gap-8 px-4">
-        <h2 className="h7 fill">{SECTIONS[id]}</h2>
-        {action}
-      </div>
       {content}
-    </section>
+    </Section>
   )
 
   return (
@@ -112,24 +103,7 @@ export default function Design() {
         </Button>
       </div>
       <div className="body-row design-row">
-        <nav className="panel list-panel w200 toc" aria-label="평가 설계 목차">
-          <div className="list-title">
-            <span className="b1 bd">평가 설계</span>
-          </div>
-          <div className="list-divider" />
-          <div className="list-items">
-            {Object.entries(SECTIONS).map(([id, title]) => (
-              <button
-                key={id}
-                className={`list-item ${activeSection === id ? 'sel' : ''}`}
-                aria-current={activeSection === id || undefined}
-                onClick={() => scrollTo(id)}
-              >
-                {title}
-              </button>
-            ))}
-          </div>
-        </nav>
+        <Toc active={activeSection} onPick={scrollTo} />
         <div className="col gap-16 fill">
           {renderSection(
             'target',
@@ -209,4 +183,8 @@ export default function Design() {
       </div>
     </div>
   )
+}
+
+export default function DesignPage() {
+  return useLoading() ? <DesignSkeleton /> : <Design />
 }
