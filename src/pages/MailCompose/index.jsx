@@ -65,7 +65,7 @@ function MailCompose({ isTemplate }) {
         </BackLink>
         <span className="spacer" />
         {isTemplate ? (
-          <Button variant="primary" disabled={!mail.name.trim() || !subject.trim()} onClick={saveTemplate}>
+          <Button size="md" variant="primary" disabled={!mail.name.trim() || !subject.trim()} onClick={saveTemplate}>
             템플릿 저장
           </Button>
         ) : (
@@ -75,19 +75,20 @@ function MailCompose({ isTemplate }) {
                 {scheduleMissing ? NEED_SCHEDULE : '발송하려면 아직 작성되지 않은 변수를 모두 채워주세요.'}
               </span>
             )}
-            <Button onClick={saveTemplate} disabled={!subject.trim()}>
+            <Button size="md" onClick={saveTemplate} disabled={!subject.trim()}>
               템플릿으로 저장
             </Button>
             <Button
+              size="md"
               onClick={() => toast(`${memberName(state.members, session.me)}(나)에게 테스트 메일을 보냈어요`)}
               disabled={!ready}
             >
               테스트 발송
             </Button>
-            <Button disabled={!ready} onClick={() => setReserving(true)}>
+            <Button size="md" disabled={!ready} onClick={() => setReserving(true)}>
               예약 발송
             </Button>
-            <Button variant="primary" disabled={!ready} onClick={() => send()}>
+            <Button size="md" variant="primary" disabled={!ready} onClick={() => send()}>
               발송하기
             </Button>
           </>

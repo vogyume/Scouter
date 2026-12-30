@@ -73,7 +73,7 @@ export default function Applicants() {
               </Button>
             )}
             {isInterview && (
-              <Button className="c-muted" disabled={readOnly} onClick={() => navigate('/interview/common')}>
+              <Button size="md" className="c-muted" disabled={readOnly} onClick={() => navigate('/interview/common')}>
                 <ListChecks size={14} />
                 공통 질문 설계
               </Button>

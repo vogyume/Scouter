@@ -25,7 +25,7 @@ export default function Schedules() {
       <div className="page-header flush">
         <PageTitle title="면접 일정" loading={loading} />
         <span className="spacer" />
-        <Button variant="primary" onClick={() => navigate('/schedules/new')}>
+        <Button size="md" variant="primary" onClick={() => navigate('/schedules/new')}>
           <Plus size={16} />
           일정 생성
         </Button>

@@ -66,8 +66,10 @@ export default function DesignSkeleton() {
         <span className="b2">
           <Skeleton width={189} />
         </span>
-        <Button disabled>되돌리기</Button>
-        <Button variant="primary" disabled>
+        <Button size="md" disabled>
+          되돌리기
+        </Button>
+        <Button size="md" variant="primary" disabled>
           저장
         </Button>
       </div>

@@ -67,12 +67,18 @@ export default function MailComposeSkeleton({ isTemplate, filled }) {
         <span className="spacer" />
         {!isTemplate && (
           <>
-            <Button disabled>템플릿으로 저장</Button>
-            <Button disabled>테스트 발송</Button>
-            <Button disabled>예약 발송</Button>
+            <Button size="md" disabled>
+              템플릿으로 저장
+            </Button>
+            <Button size="md" disabled>
+              테스트 발송
+            </Button>
+            <Button size="md" disabled>
+              예약 발송
+            </Button>
           </>
         )}
-        <Button variant="primary" disabled>
+        <Button size="md" variant="primary" disabled>
           {isTemplate ? '템플릿 저장' : '발송하기'}
         </Button>
       </div>

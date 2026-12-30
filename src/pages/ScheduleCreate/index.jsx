@@ -41,11 +41,11 @@ function ScheduleCreate({ applicantId, backTo }) {
         <PageTitle hidden title="면접 일정 생성" />
         <BackLink to={backTo}>뒤로가기</BackLink>
         <span className="spacer" />
-        <Button variant="subprimary" disabled={!people.length} onClick={assignAll}>
+        <Button size="md" variant="subprimary" disabled={!people.length} onClick={assignAll}>
           <Sparkles size={16} />
           자동 생성
         </Button>
-        <Button variant="primary" disabled={!schedule.dirty} onClick={save}>
+        <Button size="md" variant="primary" disabled={!schedule.dirty} onClick={save}>
           저장하기
         </Button>
       </div>

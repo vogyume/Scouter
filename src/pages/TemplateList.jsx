@@ -50,7 +50,7 @@ export default function TemplateList() {
         <div className="row gap-8 list-tools">
           <SearchField value={query} onChange={setQuery} placeholder="템플릿 이름으로 검색" />
           <span className="spacer" />
-          <Button variant="primary" onClick={() => navigate('/mail/templates/new')}>
+          <Button size="md" variant="primary" onClick={() => navigate('/mail/templates/new')}>
             <Plus size={14} />
             템플릿 생성
           </Button>

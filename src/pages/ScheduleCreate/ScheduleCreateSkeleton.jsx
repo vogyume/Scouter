@@ -10,11 +10,11 @@ export default function ScheduleCreateSkeleton({ backTo }) {
         <PageTitle hidden title="면접 일정 생성" loading />
         <BackLink to={backTo}>뒤로가기</BackLink>
         <span className="spacer" />
-        <Button variant="subprimary" disabled>
+        <Button size="md" variant="subprimary" disabled>
           <Sparkles size={16} />
           자동 생성
         </Button>
-        <Button variant="primary" disabled>
+        <Button size="md" variant="primary" disabled>
           저장하기
         </Button>
       </div>

@@ -95,10 +95,10 @@ function Design() {
         <span className="b2 m c-subtle">
           {dirty ? '저장하지 않은 변경이 있어요' : `v${design.version} · 마지막 저장 ${design.savedAt}`}
         </span>
-        <Button disabled={!dirty} onClick={revert}>
+        <Button size="md" disabled={!dirty} onClick={revert}>
           되돌리기
         </Button>
-        <Button variant="primary" disabled={!dirty} onClick={save}>
+        <Button size="md" variant="primary" disabled={!dirty} onClick={save}>
           저장
         </Button>
       </div>

@@ -57,7 +57,7 @@ export default function MailList() {
         <div className="row gap-8 list-tools">
           <SearchField value={query} onChange={setQuery} placeholder="제목으로 검색" />
           <span className="spacer" />
-          <Button variant="primary" onClick={() => setPicking(true)}>
+          <Button size="md" variant="primary" onClick={() => setPicking(true)}>
             <PenLine size={14} />
             메일 작성
           </Button>

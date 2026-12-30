@@ -129,7 +129,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
+  height: 32px;
   padding-left: 4px;
 }
 /* 지원자 목록의 탭·검색칸 */
@@ -153,7 +153,7 @@
   height: 16px;
 }
 .list-tools {
-  height: 40px;
+  height: 32px;
   margin-bottom: 12px;
 }
 .table-scroll {
