@@ -411,6 +411,7 @@
   background: var(--grey-op-100);
 }
 .chip-tab.sel {
+  padding: 0 20px;
   background: var(--grey-op-200);
   color: var(--text-neutral);
   font-weight: 600;
