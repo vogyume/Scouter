@@ -175,7 +175,7 @@ h3 {
   white-space: nowrap;
 }
 
-/* 메일 화면은 라운딩 4px */
+/* 메일 화면은 라운딩 4px, 변수·사람 칩만 배지와 같은 6px */
 .mail-page {
   --r-sm: 4px;
   --r-md: 4px;

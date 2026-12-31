@@ -60,11 +60,11 @@
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 6px;
-  border-radius: 4px;
+  padding: 0 8px;
+  border-radius: 6px;
   background: var(--violet-50);
   color: var(--violet-600);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   margin: 0 2px;
   user-select: all;

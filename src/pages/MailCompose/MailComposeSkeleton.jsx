@@ -110,16 +110,16 @@ export default function MailComposeSkeleton({ isTemplate, filled }) {
               <div className="editor-row">
                 <span className="label">받는사람</span>
                 <div className="row gap-6 fill wrap">
-                  <Skeleton width={73} height={26} radius="md" />
-                  <Skeleton width={73} height={26} radius="md" />
+                  <Skeleton width={70} height={24} radius="md" />
+                  <Skeleton width={70} height={24} radius="md" />
                 </div>
               </div>
               <div className="editor-row">
                 <span className="label">숨은참조</span>
                 <div className="row gap-6 fill wrap">
-                  <Skeleton width={62} height={26} radius="md" />
-                  <Skeleton width={62} height={26} radius="md" />
-                  <Skeleton width={62} height={26} radius="md" />
+                  <Skeleton width={60} height={24} radius="md" />
+                  <Skeleton width={60} height={24} radius="md" />
+                  <Skeleton width={60} height={24} radius="md" />
                 </div>
               </div>
             </>
