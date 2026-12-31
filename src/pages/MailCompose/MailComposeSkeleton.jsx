@@ -58,7 +58,7 @@ function TemplateVarSkeletons({ filled }) {
 // filled: 템플릿 내용을 불러오는지. 빈 메일과 새 템플릿은 제목 · 본문이 빈칸이다
 export default function MailComposeSkeleton({ isTemplate, filled }) {
   return (
-    <div className="page mail-page">
+    <div className="page">
       <div className="page-header flush gap-8">
         <PageTitle hidden title={isTemplate ? '템플릿 작성' : '메일 작성'} loading />
         <BackLink to={isTemplate ? '/mail/templates' : '/mail/sent'}>

@@ -57,7 +57,7 @@ function MailCompose({ isTemplate }) {
   }
 
   return (
-    <div className="page mail-page">
+    <div className="page">
       <div className="page-header flush gap-8">
         <PageTitle hidden title={isTemplate ? '템플릿 작성' : '메일 작성'} />
         <BackLink to={isTemplate ? '/mail/templates' : '/mail/sent'}>

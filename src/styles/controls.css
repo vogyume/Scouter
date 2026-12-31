@@ -383,7 +383,7 @@
   gap: 4px;
   height: 24px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: var(--grey-op-100);
   font-size: 12px;
   font-weight: 500;

@@ -39,7 +39,9 @@
   --blue-500: #3182f6;
   --blue-600: #2272eb;
   --blue-900: #194aa6;
+  --teal-50: #edf8f8;
   --teal-500: #18a5a5;
+  --teal-700: #0c8585;
   --purple-400: #b44bd7;
   --white: #ffffff;
 
@@ -173,10 +175,4 @@ h3 {
 }
 .nowrap {
   white-space: nowrap;
-}
-
-/* 메일 화면은 라운딩 4px, 변수·사람 칩만 배지와 같은 6px */
-.mail-page {
-  --r-sm: 4px;
-  --r-md: 4px;
 }

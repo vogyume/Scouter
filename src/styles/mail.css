@@ -4,7 +4,7 @@
 }
 .mail-notice {
   background: var(--yellow-50);
-  border-radius: 4px;
+  border-radius: var(--r-md);
   padding: 8px 12px;
   margin-top: 8px;
 }
@@ -61,7 +61,7 @@
   align-items: center;
   height: 24px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: var(--violet-50);
   color: var(--violet-600);
   font-size: 12px;
@@ -90,7 +90,7 @@
 .chip-input {
   min-height: 36px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r-md);
   padding: 4px 6px;
   display: flex;
   flex-wrap: wrap;
@@ -115,7 +115,7 @@
   gap: 4px;
   padding: 0 8px;
   height: 26px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
 }
 .text-link.flat {
   align-self: flex-start;
@@ -130,6 +130,7 @@
 .picker .input {
   width: 180px;
   height: 26px;
+  border-radius: var(--r-sm);
 }
 .picker .dropdown {
   width: 200px;

@@ -42,7 +42,7 @@ export default function TemplateList() {
   const [removing, setRemoving] = useState(null) // 삭제 확인 중인 템플릿
   const rows = (loading ? [] : state.templates).filter(t => !query || t.name.includes(query))
   return (
-    <div className="page mail-page">
+    <div className="page">
       <div className="page-header">
         <PageTitle title="템플릿" loading={loading} />
       </div>

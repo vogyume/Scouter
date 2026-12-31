@@ -24,7 +24,7 @@ function MailSkeletons() {
             <Skeleton width={TO_WIDTHS[i]} />
           </td>
           <td>
-            <Skeleton width={34} height={24} />
+            <Skeleton width={37} height={24} />
           </td>
           <td>
             <Skeleton width={110} />
@@ -48,7 +48,7 @@ export default function MailList() {
     .filter(m => !query || m.subject.includes(query))
 
   return (
-    <div className="page mail-page">
+    <div className="page">
       <div className="page-header">
         <PageTitle title="발송" loading={loading} />
       </div>
