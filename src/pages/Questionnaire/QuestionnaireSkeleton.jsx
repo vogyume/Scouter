@@ -40,7 +40,7 @@ export default function QuestionnaireSkeleton() {
               질문지 저장
             </Button>
             <Button block variant="subprimary" disabled>
-              저장하고 면접 진행
+              면접 진행
             </Button>
           </div>
         </section>

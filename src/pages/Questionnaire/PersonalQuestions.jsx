@@ -71,7 +71,7 @@ export default function PersonalQuestions({ applicantId, draft, onDraft }) {
             navigate(`/applicants/${applicantId}/interview`)
           }}
         >
-          저장하고 면접 진행
+          면접 진행
         </Button>
       </div>
     </section>
